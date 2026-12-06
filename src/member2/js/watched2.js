@@ -1,9 +1,0 @@
-/*
-MovieVerse – watched2.js
-Member 2 | Day 3 Watched Movies JS Exports
-*/
-
-export { default as WatchedPage2 }  from '../pages/WatchedPage2/WatchedPage2.jsx'
-export { default as StatusBadge2 }  from '../components/StatusBadge2/StatusBadge2.jsx'
-export { default as WatchlistCard2} from '../components/WatchlistCard2/WatchlistCard2.jsx'
-export { default as EmptyState2 }   from '../components/EmptyState2/EmptyState2.jsx'

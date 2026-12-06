@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import DashboardLayout from '../../components/layout/DashboardLayout.jsx'
+import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
 import {
   vibeSearch,
   compareMoviesAi,
   getGeminiApiKey,
   setGeminiApiKey,
-} from '../../services/geminiAi.js'
+} from '../../services/api/geminiAi.js'
 import { useWatchlist } from '../../context/index.js'
 import { useToast } from '../../components/common/Toast/index.js'
 import styles from './AiFeaturesPage.module.css'

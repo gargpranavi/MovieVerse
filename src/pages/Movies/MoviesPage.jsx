@@ -21,12 +21,12 @@
 */
 
 import { useEffect, useRef, useCallback, useState, useMemo } from 'react'
-import DashboardLayout from '../../components/layout/DashboardLayout.jsx'
-import MovieCard from '../../components/MovieCard/MovieCard.jsx'
-import MovieSkeletonCard from '../../member2/components/MovieSkeletonCard.jsx'
-import { useInfiniteMovies } from '../../member2/hooks/useInfiniteMovies.js'
+import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
+import MovieCard from '../../components/movie/MovieCard/MovieCard.jsx'
+import MovieSkeletonCard from '../../components/movie/MovieSkeletonCard/MovieSkeletonCard.jsx'
+import { useInfiniteMovies } from '../../hooks/useInfiniteMovies.js'
 // Member 3: Filter and sort bar component
-import FilterSortBar from '../../member3/components/FilterSortBar/FilterSortBar.jsx'
+import FilterSortBar from '../../components/common/FilterSortBar/FilterSortBar.jsx'
 import styles from './MoviesPage.module.css'
 
 

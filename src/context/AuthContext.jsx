@@ -6,8 +6,8 @@ import {
   signOut as localSignOut,
   resetPassword as localResetPassword,
   updateProfile as localUpdateProfile,
-} from '../member2/services/localAuth.js'
-import { mockUsers } from '../member2/data/users2.js'
+} from '../services/auth/localAuth.js'
+import { mockUsers } from '../data/users.js'
 
 // ── Action Types ──────────────────────────────────────────────────────────────
 export const AUTH_ACTIONS = {

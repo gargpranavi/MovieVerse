@@ -1,21 +1,21 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
-import DashboardLayout from '../../components/layout/DashboardLayout.jsx'
+import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
 import { useWatchlist } from '../../context/index.js'
 import { useToast } from '../../components/common/Toast/index.js'
 import { getUserRating, getUserReview, saveUserRating, saveUserReview } from '../../utils/reviews.js'
-import VideoPlayerModal from '../../components/VideoPlayerModal/VideoPlayerModal.jsx'
+import VideoPlayerModal from '../../components/player/VideoPlayerModal/VideoPlayerModal.jsx'
 import { shows, castByShowId, people } from '../../data/index.js'
 import {
   fetchMovieDetails,
   fetchTvDetails,
   fetchMovieCredits,
-} from '../../member2/services/tmdbApi.js'
+} from '../../services/api/tmdbApi.js'
 // Member 3 components
-import MovieDetailsTabs from '../../member3/components/MovieDetailsTabs/MovieDetailsTabs.jsx'
-import CommunityReviewForm from '../../member3/components/CommunityReviewForm/CommunityReviewForm.jsx'
-import CommunityReviewsList from '../../member3/components/CommunityReviewsList/CommunityReviewsList.jsx'
-import { getReviewsForMovie } from '../../member3/utils/communityReviews.js'
+import MovieDetailsTabs from '../../components/movie/MovieDetailsTabs/MovieDetailsTabs.jsx'
+import CommunityReviewForm from '../../components/reviews/CommunityReviewForm/CommunityReviewForm.jsx'
+import CommunityReviewsList from '../../components/reviews/CommunityReviewsList/CommunityReviewsList.jsx'
+import { getReviewsForMovie } from '../../utils/communityReviews.js'
 import styles from './MovieDetailsPage.module.css'
 
 function PlayIcon() {

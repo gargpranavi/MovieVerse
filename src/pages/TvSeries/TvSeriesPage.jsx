@@ -19,16 +19,16 @@
 */
 
 import { useEffect, useRef, useCallback, useState } from 'react'
-import DashboardLayout from '../../components/layout/DashboardLayout.jsx'
-import MovieCard from '../../components/MovieCard/MovieCard.jsx'
-import MovieSkeletonCard from '../../member2/components/MovieSkeletonCard.jsx'
-import { useInfiniteScroll } from '../../member2/hooks/useInfiniteScroll.js'
+import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
+import MovieCard from '../../components/movie/MovieCard/MovieCard.jsx'
+import MovieSkeletonCard from '../../components/movie/MovieSkeletonCard/MovieSkeletonCard.jsx'
+import { useInfiniteScroll } from '../../hooks/useInfiniteScroll.js'
 import {
   fetchPopularTvShows,
   fetchTopRatedTvShows,
   fetchAiringTodayTvShows,
   fetchOnTheAirTvShows,
-} from '../../member2/services/tmdbApi.js'
+} from '../../services/api/tmdbApi.js'
 import styles from './TvSeriesPage.module.css'
 
 // ── Category → fetch function map ─────────────────────────────────────────────

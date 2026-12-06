@@ -8,23 +8,23 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
-import DashboardLayout    from '../../components/layout/DashboardLayout.jsx'
-import MovieCarousel      from '../../components/MovieCarousel/MovieCarousel.jsx'
-import VideoPlayerModal   from '../../components/VideoPlayerModal/VideoPlayerModal.jsx'
-import MovieInfoModal     from '../../components/MovieInfoModal/MovieInfoModal.jsx'
-import MovieCard          from '../../components/MovieCard/MovieCard.jsx'
-import MovieSkeletonCard  from '../../member2/components/MovieSkeletonCard/MovieSkeletonCard.jsx'
+import DashboardLayout    from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
+import MovieCarousel      from '../../components/movie/MovieCarousel/MovieCarousel.jsx'
+import VideoPlayerModal   from '../../components/player/VideoPlayerModal/VideoPlayerModal.jsx'
+import MovieInfoModal     from '../../components/movie/MovieInfoModal/MovieInfoModal.jsx'
+import MovieCard          from '../../components/movie/MovieCard/MovieCard.jsx'
+import MovieSkeletonCard  from '../../components/movie/MovieSkeletonCard/MovieSkeletonCard.jsx'
 import { useWatchlist }        from '../../context/index.js'
 import { useToast }            from '../../components/common/Toast/index.js'
 import { shows }          from '../../data/index.js'
-import { useTmdb }        from '../../member2/hooks/useTmdb.js'
-import { useInfiniteScroll } from '../../member2/hooks/useInfiniteScroll.js'
+import { useTmdb }        from '../../hooks/useTmdb.js'
+import { useInfiniteScroll } from '../../hooks/useInfiniteScroll.js'
 import {
   fetchTrending,
   fetchTopRatedMovies,
   fetchNowPlayingMovies,
   fetchPopularTvShows,
-} from '../../member2/services/tmdbApi.js'
+} from '../../services/api/tmdbApi.js'
 import styles from './HomePage.module.css'
 
 // Stable fetch map for the Discover section — defined outside to avoid re-renders

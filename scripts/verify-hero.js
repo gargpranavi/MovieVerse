@@ -14,7 +14,7 @@ import {
   fetchAiringTodayTvShows,
   fetchOnTheAirTvShows,
   fetchTrending,
-} from '../src/member2/services/tmdbApi.js'
+} from '../src/services/api/tmdbApi.js'
 
 let passed = 0
 let failed = 0

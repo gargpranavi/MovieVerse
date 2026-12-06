@@ -6,8 +6,8 @@ import { AuthProvider } from './context/index.js'
 import { ToastProvider } from './components/common/Toast/index.js'
 import { Provider } from 'react-redux'
 import { store } from './store/index.js'
-import ErrorBoundary from './components/common/ErrorBoundary.jsx'
-import './index.css'
+import ErrorBoundary from './components/common/ErrorBoundary/ErrorBoundary.jsx'
+import './styles/index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
