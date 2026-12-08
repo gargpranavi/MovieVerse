@@ -6,7 +6,9 @@ import {
   signOut as localSignOut,
   resetPassword as localResetPassword,
   updateProfile as localUpdateProfile,
+  signInWithGoogleUser as localSignInWithGoogle,
 } from '../services/auth/localAuth.js'
+import { requestGoogleProfile } from '../services/auth/googleAuth.js'
 import { mockUsers } from '../data/users.js'
 
 // ── Action Types ──────────────────────────────────────────────────────────────
@@ -151,6 +153,24 @@ export function AuthProvider({ children }) {
   const resetPassword = useCallback((email, newPassword) => localResetPassword(email, newPassword), [])
   const clearError    = useCallback(() => dispatch({ type: AUTH_ACTIONS.CLEAR_ERROR }), [])
 
+  const signInWithGoogle = useCallback(async () => {
+    dispatch({ type: AUTH_ACTIONS.START })
+    try {
+      const profile = await requestGoogleProfile()
+      const res = localSignInWithGoogle(profile)
+      if (res.error) {
+        dispatch({ type: AUTH_ACTIONS.FAILURE, payload: res.error })
+        return { success: false, error: res.error }
+      }
+      dispatch({ type: AUTH_ACTIONS.SUCCESS, payload: res.session })
+      return { success: true, session: res.session }
+    } catch (err) {
+      const msg = err?.message || 'Google sign-in failed'
+      dispatch({ type: AUTH_ACTIONS.FAILURE, payload: msg })
+      return { success: false, error: msg }
+    }
+  }, [])
+
   const value = useMemo(() => ({
     user:            state.user,
     session:         state.session,
@@ -161,12 +181,13 @@ export function AuthProvider({ children }) {
     signIn,  login:         signIn,
     signUp,  signup:        signUp,
     signOut, logout:        signOut,
+    signInWithGoogle, loginWithGoogle: signInWithGoogle,
     updateProfile,
     resetPassword,   updatePassword: resetPassword,
     clearError,
     dispatch,
   }), [state.user, state.session, state.isAuthenticated, state.loading, state.error,
-      signIn, signUp, signOut, updateProfile, resetPassword, clearError])
+      signIn, signUp, signOut, signInWithGoogle, updateProfile, resetPassword, clearError])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

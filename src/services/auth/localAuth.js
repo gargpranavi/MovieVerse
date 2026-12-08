@@ -199,3 +199,46 @@ export function updateProfile(name) {
   saveSession({ ...session, name: users[idx].name })
   return { error: null }
 }
+
+/**
+ * Sign in or register a user authenticated via Google OAuth.
+ * @returns {{ session, error }}
+ */
+export function signInWithGoogleUser({ email, name, avatar, sub }) {
+  if (!email) {
+    return { session: null, error: 'Google account did not provide an email address.' }
+  }
+
+  const normalizedEmail = email.toLowerCase().trim()
+  const users = getUsers()
+  const idx = users.findIndex(u => u.email.toLowerCase() === normalizedEmail)
+
+  let user
+  if (idx !== -1) {
+    user = {
+      ...users[idx],
+      name: name || users[idx].name,
+      avatar: avatar || users[idx].avatar,
+      provider: 'google',
+      googleId: sub || users[idx].googleId,
+    }
+    users[idx] = user
+    saveUsers(users)
+  } else {
+    user = {
+      id: sub ? `google-${sub}` : generateId(),
+      email: normalizedEmail,
+      password: null,
+      name: name || normalizedEmail.split('@')[0],
+      avatar: avatar || null,
+      provider: 'google',
+      googleId: sub || null,
+      createdAt: new Date().toISOString(),
+    }
+    saveUsers([...users, user])
+  }
+
+  const session = buildSession(user)
+  saveSession(session)
+  return { session, error: null }
+}
