@@ -1,0 +1,31 @@
+{
+  "reviews": [
+    {
+      "id": "1",
+      "movieId": "1",
+      "movieTitle": "Under the Dome",
+      "name": "Aarav Sharma",
+      "rating": 4,
+      "text": "Gripping premise with great mystery and suspense throughout the first season.",
+      "date": "05 Dec 2026"
+    },
+    {
+      "id": "2",
+      "movieId": "2",
+      "movieTitle": "Person of Interest",
+      "name": "Priya Nair",
+      "rating": 5,
+      "text": "One of the smartest sci-fi crime thrillers ever made. Incredible character arcs.",
+      "date": "06 Dec 2026"
+    },
+    {
+      "id": "3",
+      "movieId": "4",
+      "movieTitle": "Arrow",
+      "name": "Rohan Verma",
+      "rating": 4,
+      "text": "Solid action choreography and an engaging origin story that kicks off the whole universe.",
+      "date": "07 Dec 2026"
+    }
+  ]
+}
