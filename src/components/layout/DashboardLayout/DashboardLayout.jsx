@@ -1,4 +1,5 @@
 import TopNavbar from '../TopNavbar/TopNavbar.jsx'
+import ChatbotWidget from '../../common/Chatbot/ChatbotWidget.jsx'
 import styles from './DashboardLayout.module.css'
 
 export default function DashboardLayout({ children }) {
@@ -32,6 +33,7 @@ export default function DashboardLayout({ children }) {
           . MovieVerse is not endorsed or certified by TMDB.
         </span>
       </footer>
+      <ChatbotWidget />
     </div>
   )
 }

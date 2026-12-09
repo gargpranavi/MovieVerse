@@ -173,3 +173,36 @@ export async function removeWatchedByMovieId(userId, movieId) {
   await Promise.all(matches.map((rec) => deleteWatchedItem(rec.id)))
   return matches
 }
+
+// ── Reviews CRUD (/reviews) ───────────────────────────────────────────────────
+
+/** Fetch all reviews for a specific movie. */
+export function fetchMovieReviews(movieId) {
+  return api.get(`/reviews?movieId=${encodeURIComponent(String(movieId))}`)
+}
+
+/** Create a new review in db.json /reviews. */
+export function createMovieReview({ movieId, userId, userName, rating, comment }) {
+  const payload = {
+    movieId: String(movieId),
+    userId: String(userId || 'u1'),
+    userName: userName || 'MovieVerse User',
+    rating: Number(rating),
+    comment: comment.trim(),
+    createdAt: new Date().toISOString().split('T')[0],
+  }
+  return api.post('/reviews', payload)
+}
+
+/** Update an existing review's rating or comment. */
+export function updateMovieReview(reviewId, { rating, comment }) {
+  return api.patch(`/reviews/${encodeURIComponent(reviewId)}`, {
+    rating: Number(rating),
+    comment: comment.trim(),
+  })
+}
+
+/** Delete a review by its id. */
+export function deleteMovieReview(reviewId) {
+  return api.delete(`/reviews/${encodeURIComponent(reviewId)}`)
+}

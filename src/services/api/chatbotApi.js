@@ -8,7 +8,7 @@ import { getGeminiApiKey } from './geminiAi.js'
 import { shows } from '../../data/index.js'
 
 const GEMINI_CHAT_URL =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
 
 const SYSTEM_PROMPT =
   'You are MovieVerse Assistant, a friendly movie, TV series, and anime guide. ' +
@@ -65,31 +65,33 @@ export async function sendChatMessage(history = [], userMessage = '') {
     { role: 'user', parts: [{ text: trimmed }] },
   ]
 
-  try {
-    const res = await fetch(`${GEMINI_CHAT_URL}?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: { temperature: 0.7, maxOutputTokens: 400 },
-      }),
-    })
+  const res = await fetch(`${GEMINI_CHAT_URL}?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents,
+      generationConfig: { temperature: 0.7, maxOutputTokens: 400 },
+    }),
+  })
 
-    if (!res.ok) {
-      throw new Error(`Chatbot API error (${res.status})`)
+  if (!res.ok) {
+    let message = `Chatbot API error (${res.status}). Please try again.`
+    try {
+      const errData = await res.json()
+      if (errData?.error?.message) message = errData.error.message
+    } catch {
+      // keep status message
     }
-
-    const data = await res.json()
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
-
-    if (!reply) {
-      throw new Error('Empty response from Chatbot API.')
-    }
-
-    return { reply, isOffline: false }
-  } catch (err) {
-    console.warn('[chatbotApi] Falling back to offline reply:', err.message)
-    return { reply: getOfflineReply(trimmed), isOffline: true }
+    throw new Error(message)
   }
+
+  const data = await res.json()
+  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+
+  if (!reply) {
+    throw new Error('Empty response from Chatbot API. Please try again.')
+  }
+
+  return { reply, isOffline: false }
 }

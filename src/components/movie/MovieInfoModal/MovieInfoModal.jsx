@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useWatchlist } from '../../../context/index.js'
 import { useToast } from '../../common/Toast/index.js'
+import MovieReviewsSection from '../../reviews/MovieReviewsSection/MovieReviewsSection.jsx'
 import styles from './MovieInfoModal.module.css'
 
 function CloseIcon() {
@@ -189,6 +190,7 @@ export default function MovieInfoModal({ isOpen, onClose, movie, onPlay }) {
             <p className={styles.desc}>{movie.description || 'No description available.'}</p>
           </div>
         </div>
+        <MovieReviewsSection movieId={movie.id} />
       </div>
     </div>
   )

@@ -247,6 +247,18 @@
       "name": "Piyush",
       "email": "piyush@movieverse.com",
       "authProvider": "local"
+    },
+    {
+      "id": "google-107654067460740430201",
+      "name": "Piyush Kumar",
+      "email": "neetubaryah@gmail.com",
+      "authProvider": "google"
+    },
+    {
+      "id": "local-1793012369437-j3u4xs",
+      "name": "Piyush",
+      "email": "piyush@gmail.com",
+      "authProvider": "local"
     }
   ],
   "watchlist": [
@@ -289,6 +301,15 @@
       "rating": 5,
       "comment": "One of the smartest sci-fi crime thrillers ever made!",
       "createdAt": "2026-12-09"
+    },
+    {
+      "movieId": "tmdb-1003596",
+      "userId": "local-1793012369437-j3u4xs",
+      "userName": "Piyush",
+      "rating": 3,
+      "comment": "Nice",
+      "createdAt": "2026-12-10",
+      "id": "m84pqhx"
     }
   ]
 }
