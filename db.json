@@ -1,31 +1,294 @@
 {
-  "reviews": [
+  "movies": [
     {
       "id": "1",
-      "movieId": "1",
-      "movieTitle": "Under the Dome",
-      "name": "Aarav Sharma",
-      "rating": 4,
-      "text": "Gripping premise with great mystery and suspense throughout the first season.",
-      "date": "05 Dec 2026"
+      "title": "Under the Dome",
+      "category": "series",
+      "genre": "Science-Fiction",
+      "genres": [
+        "Drama",
+        "Science-Fiction",
+        "Thriller"
+      ],
+      "year": 2013,
+      "rating": 6.6,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/1-under-the-dome.jpg",
+      "image": "/images/posters/1-under-the-dome.jpg",
+      "description": "A small town is suddenly and inexplicably sealed off from the rest of the world by an enormous transparent dome.",
+      "videoUrl": "/videos/under-the-dome.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/f_Y5YeYrqUk"
     },
     {
       "id": "2",
-      "movieId": "2",
-      "movieTitle": "Person of Interest",
-      "name": "Priya Nair",
-      "rating": 5,
-      "text": "One of the smartest sci-fi crime thrillers ever made. Incredible character arcs.",
-      "date": "06 Dec 2026"
+      "title": "Person of Interest",
+      "category": "series",
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Crime",
+        "Science-Fiction"
+      ],
+      "year": 2011,
+      "rating": 8.8,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/2-person-of-interest.jpg",
+      "image": "/images/posters/2-person-of-interest.jpg",
+      "description": "A mysterious billionaire and an ex-CIA agent team up to prevent violent crimes predicted by an AI surveillance machine.",
+      "videoUrl": "/videos/person-of-interest.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/WYDWSNMT25E"
     },
     {
       "id": "3",
-      "movieId": "4",
-      "movieTitle": "Arrow",
-      "name": "Rohan Verma",
-      "rating": 4,
-      "text": "Solid action choreography and an engaging origin story that kicks off the whole universe.",
-      "date": "07 Dec 2026"
+      "title": "Bitten",
+      "category": "series",
+      "genre": "Horror",
+      "genres": [
+        "Drama",
+        "Horror",
+        "Romance"
+      ],
+      "year": 2014,
+      "rating": 7.4,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/3-bitten.jpg",
+      "image": "/images/posters/3-bitten.jpg",
+      "description": "Elena Michaels, the world's only female werewolf, struggles to balance her normal life with the demands of her pack.",
+      "videoUrl": "/videos/bitten.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/6aN8s3hM5hI"
+    },
+    {
+      "id": "4",
+      "title": "Arrow",
+      "category": "series",
+      "genre": "Action",
+      "genres": [
+        "Drama",
+        "Action",
+        "Science-Fiction"
+      ],
+      "year": 2012,
+      "rating": 7.4,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/4-arrow.jpg",
+      "image": "/images/posters/4-arrow.jpg",
+      "description": "After five years stranded on a hostile island, billionaire Oliver Queen returns to Starling City as a hooded vigilante.",
+      "videoUrl": "/videos/arrow.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/uFdqDMxlx88"
+    },
+    {
+      "id": "5",
+      "title": "True Detective",
+      "category": "series",
+      "genre": "Crime",
+      "genres": [
+        "Drama",
+        "Crime",
+        "Thriller"
+      ],
+      "year": 2014,
+      "rating": 8.1,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/5-true-detective.jpg",
+      "image": "/images/posters/5-true-detective.jpg",
+      "description": "Anthology crime drama following troubled detectives as dark investigations push them to the edge.",
+      "videoUrl": "/videos/true-detective.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/fVQUcaO4AvE"
+    },
+    {
+      "id": "6",
+      "title": "The 100",
+      "category": "series",
+      "genre": "Science-Fiction",
+      "genres": [
+        "Action",
+        "Adventure",
+        "Science-Fiction"
+      ],
+      "year": 2014,
+      "rating": 7.7,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/6-the-100.jpg",
+      "image": "/images/posters/6-the-100.jpg",
+      "description": "Ninety-seven years after nuclear Armageddon, 100 juvenile prisoners are sent back to Earth to test if it is habitable.",
+      "videoUrl": "/videos/the-100.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/ia1Fbg96vL0"
+    },
+    {
+      "id": "7",
+      "title": "Homeland",
+      "category": "series",
+      "genre": "Thriller",
+      "genres": [
+        "Drama",
+        "Thriller",
+        "Espionage"
+      ],
+      "year": 2011,
+      "rating": 8.2,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/7-homeland.jpg",
+      "image": "/images/posters/7-homeland.jpg",
+      "description": "CIA officer Carrie Mathison suspects a rescued Marine war hero may have been turned during captivity.",
+      "videoUrl": "/videos/homeland.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/KyFmS3wRPCQ"
+    },
+    {
+      "id": "8",
+      "title": "Glee",
+      "category": "series",
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Music",
+        "Romance"
+      ],
+      "year": 2009,
+      "rating": 6.7,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/8-glee.jpg",
+      "image": "/images/posters/8-glee.jpg",
+      "description": "An optimistic high school teacher tries to transform McKinley High's misfits into a championship glee club.",
+      "videoUrl": "/videos/glee.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/sefQqCMusJI"
+    },
+    {
+      "id": "9",
+      "title": "Revenge",
+      "category": "series",
+      "genre": "Mystery",
+      "genres": [
+        "Drama",
+        "Thriller",
+        "Mystery"
+      ],
+      "year": 2011,
+      "rating": 7.8,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/9-revenge.jpg",
+      "image": "/images/posters/9-revenge.jpg",
+      "description": "Emily Thorne moves to the Hamptons under an assumed identity to exact retribution on those who destroyed her family.",
+      "videoUrl": "/videos/revenge.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/k3v3sT3m98o"
+    },
+    {
+      "id": "10",
+      "title": "Grimm",
+      "category": "series",
+      "genre": "Supernatural",
+      "genres": [
+        "Drama",
+        "Crime",
+        "Supernatural"
+      ],
+      "year": 2011,
+      "rating": 8.4,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/10-grimm.jpg",
+      "image": "/images/posters/10-grimm.jpg",
+      "description": "Homicide detective Nick Burkhardt discovers he is descended from an elite line of hunters known as Grimms.",
+      "videoUrl": "/videos/grimm.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/2rVy3RBJmNo"
+    },
+    {
+      "id": "11",
+      "title": "Gotham",
+      "category": "series",
+      "genre": "Crime",
+      "genres": [
+        "Drama",
+        "Action",
+        "Crime"
+      ],
+      "year": 2014,
+      "rating": 7.7,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/11-gotham.jpg",
+      "image": "/images/posters/11-gotham.jpg",
+      "description": "Rookie detective James Gordon navigates corruption in Gotham City alongside the rise of its most iconic villains.",
+      "videoUrl": "/videos/gotham.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/0d1zpt6k5OI"
+    },
+    {
+      "id": "13",
+      "title": "The Flash",
+      "category": "series",
+      "genre": "Science-Fiction",
+      "genres": [
+        "Drama",
+        "Action",
+        "Science-Fiction"
+      ],
+      "year": 2014,
+      "rating": 7.5,
+      "duration": "60 mins",
+      "ageRating": "U/A 16+",
+      "poster": "/images/posters/13-the-flash.jpg",
+      "image": "/images/posters/13-the-flash.jpg",
+      "description": "After a particle accelerator explosion, forensic investigator Barry Allen gains superhuman speed to protect Central City.",
+      "videoUrl": "/videos/the-flash.mp4",
+      "trailerUrl": "https://www.youtube.com/embed/Yj0l7iGKh8g"
+    }
+  ],
+  "users": [
+    {
+      "id": "u1",
+      "name": "Piyush",
+      "email": "piyush@movieverse.com",
+      "authProvider": "local"
+    }
+  ],
+  "watchlist": [
+    {
+      "userId": "u1",
+      "movieId": "tmdb-1003596",
+      "addedAt": "2026-12-09",
+      "movie": {
+        "id": "tmdb-1003596",
+        "tmdbId": 1003596,
+        "title": "Avengers: Doomsday",
+        "image": "https://image.tmdb.org/t/p/w500/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
+        "backdrop": "https://image.tmdb.org/t/p/w1280/rObL4of4eFA8yWaN9pRFo9aOVNi.jpg",
+        "rating": 0,
+        "genres": [
+          "Science-Fiction",
+          "Action",
+          "Adventure"
+        ],
+        "year": "2026",
+        "description": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.",
+        "mediaType": "movie",
+        "source": "tmdb",
+        "status": "Released",
+        "ageRating": "U/A 16+",
+        "duration": "N/A",
+        "language": "EN",
+        "network": "Unknown"
+      },
+      "id": 1
+    }
+  ],
+  "watched": [],
+  "reviews": [
+    {
+      "id": "r1",
+      "movieId": "2",
+      "userId": "u1",
+      "userName": "Piyush",
+      "rating": 5,
+      "comment": "One of the smartest sci-fi crime thrillers ever made!",
+      "createdAt": "2026-12-09"
     }
   ]
 }

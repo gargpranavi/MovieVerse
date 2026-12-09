@@ -370,6 +370,9 @@ export default function AnimeDetailsPage() {
         isOpen={isPlayerOpen}
         onClose={() => setIsPlayerOpen(false)}
         movieTitle={anime.title}
+        movieId={anime.id}
+        videoUrl={anime.videoUrl}
+        trailerUrl={anime.trailerUrl}
       />
     </DashboardLayout>
   )

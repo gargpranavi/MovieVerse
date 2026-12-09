@@ -9,6 +9,7 @@ import {
   signInWithGoogleUser as localSignInWithGoogle,
 } from '../services/auth/localAuth.js'
 import { requestGoogleProfile } from '../services/auth/googleAuth.js'
+import { syncUserToDb } from '../services/api/api.js'
 import { mockUsers } from '../data/users.js'
 
 // ── Action Types ──────────────────────────────────────────────────────────────
@@ -104,6 +105,21 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('storage', sync)
   }, [])
 
+  // Sync active signed-in user (email/password or Google OAuth) into db.json /users
+  useEffect(() => {
+    const session = state.session
+    if (!session?.email || session.userId === 'user-demo-piyush') return
+    const authProvider = String(session.userId || '').startsWith('google-') ? 'google' : 'local'
+    syncUserToDb({
+      id: session.userId,
+      name: session.name,
+      email: session.email,
+      authProvider,
+    }).catch((err) => {
+      console.warn('[Auth] User DB sync skipped:', err.message)
+    })
+  }, [state.session])
+
   // ── Auth operations ───────────────────────────────────────────────────────
   const signIn = useCallback((email, password) => {
     dispatch({ type: AUTH_ACTIONS.START })
@@ -162,6 +178,14 @@ export function AuthProvider({ children }) {
         dispatch({ type: AUTH_ACTIONS.FAILURE, payload: res.error })
         return { success: false, error: res.error }
       }
+      await syncUserToDb({
+        id: res.session.userId,
+        name: res.session.name,
+        email: res.session.email,
+        authProvider: 'google',
+      }).catch((err) => {
+        console.warn('[Auth] Google user DB sync skipped:', err.message)
+      })
       dispatch({ type: AUTH_ACTIONS.SUCCESS, payload: res.session })
       return { success: true, session: res.session }
     } catch (err) {

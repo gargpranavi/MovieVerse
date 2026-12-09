@@ -1,8 +1,8 @@
 /*
    MovieVerse – WatchedPage2.jsx
    Member 2 | Watched Movies Page
-   Refactored to use centralized WatchlistContext (useWatchlist hook)
-   instead of direct localStorage calls.
+   Wired to JSON Server (/watched) via Redux Toolkit (useWatchlist hook)
+   with loading and error states.
 */
 
 import { useState, useEffect } from 'react'
@@ -17,7 +17,9 @@ import { useToast }      from '../../components/common/Toast/index.js'
 function loadRatings() {
   try {
     return JSON.parse(localStorage.getItem('movieverse_ratings') || '[]')
-  } catch { return [] }
+  } catch {
+    return []
+  }
 }
 
 /* Icon Components */
@@ -43,78 +45,91 @@ function SearchIcon() {
   )
 }
 
-/* Toast Component */
-function Toast({ message, visible }) {
-  return (
-    <div className={`${styles.toast} ${visible ? styles.toastVisible : ''}`}
-         role="status" aria-live="polite">
-      {message}
-    </div>
-  )
-}
-
 /* Main WatchedPage2 Component */
 export default function WatchedPage2() {
-  // ── Context ──────────────────────────────────────────────────────────────
   const {
     watchedHistory,
+    watchedLoading,
+    watchedError,
+    watchedMutating,
+    refreshWatched,
     removeFromWatched,
     addToWatchlist,
+    clearWatchedError,
   } = useWatchlist()
   const { toast } = useToast()
 
   /* Local UI state */
-  const [search,  setSearch]  = useState('')
-  const [sortBy,  setSortBy]  = useState('date')   // date | rating | title
+  const [search, setSearch] = useState('')
+  const [sortBy, setSortBy] = useState('date') // date | rating | title
 
-  /* Merge ratings from localStorage into the context-driven watched list */
+  /* Merge local ratings for card display */
   const [watchedWithRatings, setWatchedWithRatings] = useState([])
 
   useEffect(() => {
     const ratings = loadRatings()
-    const list = watchedHistory.map(show => {
-      const entry = ratings.find(r => r.movieId === String(show.id))
+    const list = watchedHistory.map((show) => {
+      const entry = ratings.find((r) => r.movieId === String(show.id))
       return entry ? { ...show, userRating: entry.rating } : show
     })
     setWatchedWithRatings(list)
   }, [watchedHistory])
 
-  /* Remove from watched list via context */
-  function handleRemove(id, title) {
-    removeFromWatched(id)
+  /* Remove from watched list (persisted to JSON Server) */
+  async function handleRemove(id, title) {
     const showTitle = title || 'Show'
-    toast.info(`Removed '${showTitle}' from Watched`)
+    try {
+      await removeFromWatched(id)
+      toast.info(`Removed '${showTitle}' from Watched`)
+    } catch (err) {
+      toast.error(err?.message || `Failed to remove '${showTitle}' from Watched`)
+    }
   }
 
-  /* Move back to Watchlist via context */
-  function handleMoveBack(show) {
-    removeFromWatched(show.id)
-    const { watchedDate: _wd, watchedAt: _wa, userRating: _ur, ...cleanShow } = show
-    addToWatchlist(cleanShow)
+  /* Move back to Watchlist (deletes from /watched and adds to /watchlist in JSON Server) */
+  async function handleMoveBack(show) {
     const showTitle = show.name || show.title || 'Show'
-    toast.addedToWatchlist(showTitle)
+    const {
+      watchedDate: _wd,
+      watchedAt: _wa,
+      userRating: _ur,
+      serverRecordId: _sr,
+      ...cleanShow
+    } = show
+    try {
+      await removeFromWatched(show.id)
+      await addToWatchlist(cleanShow)
+      toast.addedToWatchlist(showTitle)
+    } catch (err) {
+      toast.error(err?.message || `Failed to move '${showTitle}' back to Watchlist`)
+    }
   }
 
   /* Filtered + sorted watched list */
   const displayed = watchedWithRatings
-    .filter(s =>
+    .filter((s) =>
       ((s.name || s.title) ?? '').toLowerCase().includes(search.toLowerCase())
     )
     .sort((a, b) => {
-      if (sortBy === 'rating') return (b.rating?.average ?? 0) - (a.rating?.average ?? 0)
-      if (sortBy === 'title')  return ((a.name || a.title) ?? '').localeCompare((b.name || b.title) ?? '')
-      // 'date' → most recently watched first
-      if (sortBy === 'date')   return (b.watchedDate ?? '').localeCompare(a.watchedDate ?? '')
+      if (sortBy === 'rating') {
+        const ratingB = Number(b.rating?.average ?? b.rating ?? 0)
+        const ratingA = Number(a.rating?.average ?? a.rating ?? 0)
+        return ratingB - ratingA
+      }
+      if (sortBy === 'title') {
+        return ((a.name || a.title) ?? '').localeCompare((b.name || b.title) ?? '')
+      }
+      if (sortBy === 'date') {
+        return (b.watchedDate ?? '').localeCompare(a.watchedDate ?? '')
+      }
       return 0
     })
 
   const watched = watchedWithRatings
 
-  /* Render*/
   return (
     <DashboardLayout>
       <div className={styles.page}>
-
         {/* Deep Space Background */}
         <div className={styles.bgScene} aria-hidden="true">
           <div className={styles.bgGlow1} />
@@ -125,22 +140,20 @@ export default function WatchedPage2() {
         {/* Page header */}
         <header className={styles.pageHeader}>
           <div className={styles.headerContent}>
-
-            {/* Left: icon + title */}
             <div className={styles.headerLeft}>
               <div className={styles.headerIcon}><EyeIcon /></div>
               <div>
                 <h1 className={styles.pageTitle}>Watched Movies</h1>
                 <p className={styles.pageSubtitle}>
-                  {watched.length} {watched.length === 1 ? 'show' : 'shows'} watched
+                  {watchedLoading
+                    ? 'Syncing with server…'
+                    : `${watched.length} ${watched.length === 1 ? 'show' : 'shows'} watched`}
                 </p>
               </div>
             </div>
 
             {/* Right: controls */}
             <div className={styles.controls}>
-
-              {/* Search */}
               <div className={styles.searchWrapper}>
                 <span className={styles.searchIcon}><SearchIcon /></span>
                 <input
@@ -149,19 +162,18 @@ export default function WatchedPage2() {
                   type="search"
                   placeholder="Search watched…"
                   value={search}
-                  onChange={e => setSearch(e.target.value)}
+                  onChange={(e) => setSearch(e.target.value)}
                   aria-label="Search watched movies"
                 />
               </div>
 
-              {/* Sort */}
               <div className={styles.sortWrapper}>
                 <label htmlFor="watchedSort" className={styles.sortLabel}>Sort by</label>
                 <select
                   id="watchedSort"
                   className={styles.sortSelect}
                   value={sortBy}
-                  onChange={e => setSortBy(e.target.value)}
+                  onChange={(e) => setSortBy(e.target.value)}
                   aria-label="Sort watched movies"
                 >
                   <option value="date">Date Watched ↓</option>
@@ -177,55 +189,95 @@ export default function WatchedPage2() {
                 </svg>
                 <span>Watchlist</span>
               </Link>
-
             </div>
           </div>
         </header>
 
-        {/* Stats bar*/}
-        {watched.length > 0 && (
+        {/* Stats bar */}
+        {!watchedLoading && watched.length > 0 && (
           <div className={styles.statsBar}>
             <span className={styles.statItem}>
               <StatusBadge2 type="watched" size="md" label={`${watched.length} Watched`} />
             </span>
-            {watched.filter(s => s.status === 'Running').length > 0 && (
+            {watched.filter((s) => s.status === 'Running').length > 0 && (
               <span className={styles.statItem}>
                 <StatusBadge2
                   type="running"
                   size="md"
-                  label={`${watched.filter(s => s.status === 'Running').length} Still Airing`}
+                  label={`${watched.filter((s) => s.status === 'Running').length} Still Airing`}
                 />
               </span>
             )}
           </div>
         )}
 
-        {/* Main content*/}
-        <main className={styles.main} id="watchedMain">
+        {/* Main content */}
+        <main className={styles.main} id="watchedMain" aria-busy={watchedLoading || watchedMutating}>
+          {/* Error state banner */}
+          {watchedError && (
+            <div className={styles.statusBanner} role="alert">
+              <div className={styles.statusBannerContent}>
+                <span className={styles.statusBannerTitle}>Could not load Watched list</span>
+                <p className={styles.statusBannerMsg}>{watchedError}</p>
+              </div>
+              <div className={styles.statusBannerActions}>
+                <button
+                  type="button"
+                  className={styles.retryBtn}
+                  onClick={() => refreshWatched().catch(() => {})}
+                  disabled={watchedLoading}
+                >
+                  {watchedLoading ? 'Retrying…' : 'Retry'}
+                </button>
+                <button
+                  type="button"
+                  className={styles.dismissBtn}
+                  onClick={clearWatchedError}
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
 
-          {/* Empty state — nothing watched yet */}
-          {watched.length === 0 && (
+          {/* Loading state */}
+          {watchedLoading && (
+            <div aria-label="Loading watched movies">
+              <div className={styles.loadingNote} role="status">
+                <span className={styles.spinner} aria-hidden="true" />
+                <span>Loading your watched history from server…</span>
+              </div>
+              <div className={styles.grid}>
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div key={idx} className={styles.skeleton} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Empty state (only when not loading and no load error) */}
+          {!watchedLoading && !watchedError && watched.length === 0 && (
             <div className={styles.emptyWrapper}>
               <div className={styles.emptyIconRing}>
                 <EyeIcon />
               </div>
               <h2 className={styles.emptyHeading}>Nothing watched yet!</h2>
               <p className={styles.emptySub}>
-                Go to your <a href="/watchlist" className={styles.emptyLink}>Watchlist</a> and
+                Go to your <Link to="/watchlist" className={styles.emptyLink}>Watchlist</Link> and
                 click the ✓ button on any show to mark it as watched.
               </p>
             </div>
           )}
 
           {/* No search results */}
-          {watched.length > 0 && displayed.length === 0 && search && (
+          {!watchedLoading && watched.length > 0 && displayed.length === 0 && search && (
             <div className={styles.noResults} role="status">
-              No watched shows matched "<strong>{search}</strong>"
+              No watched shows matched &ldquo;<strong>{search}</strong>&rdquo;
             </div>
           )}
 
           {/* Watched grid */}
-          {displayed.length > 0 && (
+          {!watchedLoading && displayed.length > 0 && (
             <div className={styles.grid} role="list" aria-label="Watched shows">
               {displayed.map((show, index) => (
                 <div

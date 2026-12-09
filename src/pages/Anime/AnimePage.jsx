@@ -212,6 +212,9 @@ export default function AnimePage() {
         isOpen={isPlayerOpen}
         onClose={() => setIsPlayerOpen(false)}
         movieTitle={featured?.title || 'Anime'}
+        movieId={featured?.id}
+        videoUrl={featured?.videoUrl}
+        trailerUrl={featured?.trailerUrl}
       />
     </DashboardLayout>
   )

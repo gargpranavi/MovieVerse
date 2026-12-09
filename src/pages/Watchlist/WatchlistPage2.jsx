@@ -1,26 +1,19 @@
-/* 
+/*
    MovieVerse – WatchlistPage2.jsx
    Member 2 | Watchlist Page
-   Refactored to use centralized WatchlistContext (useWatchlist hook)
-   instead of direct localStorage calls.
+   Wired to JSON Server (/watchlist) via Redux Toolkit (useWatchlist hook)
+   with loading and error states.
 */
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
 import WatchlistCard2 from '../../components/watchlist/WatchlistCard/WatchlistCard2.jsx'
 import EmptyState2     from '../../components/common/EmptyState/EmptyState2.jsx'
 import styles          from './WatchlistPage2.module.css'
 
-import { shows } from '../../data/index.js'
 import { useWatchlist } from '../../store/useWatchlist.js'
 import { useToast } from '../../components/common/Toast/index.js'
-
-/* Default show IDs 
-   These 6 popular shows are seeded into watchlist if user has not removed them.
-*/
-const DEFAULT_SHOW_IDS = ["2", "5", "10", "19", "29", "32"]
-const LS_REMOVED_DEFAULTS = 'movieverse_removed_defaults'
 
 /* Inline SVG icons */
 function BookmarkIcon() {
@@ -42,104 +35,67 @@ function SearchIcon() {
   )
 }
 
-/* Toast notification */
-function Toast({ message, visible }) {
-  return (
-    <div
-      className={`${styles.toast} ${visible ? styles.toastVisible : ''}`}
-      role="status"
-      aria-live="polite"
-    >
-      {message}
-    </div>
-  )
-}
-
-
 /* Main WatchlistPage2 Component */
 export default function WatchlistPage2() {
-  // ── Redux Hook ────────────────────────────────────────────────────────────
   const {
     watchlist,
-    addToWatchlist,
+    watchlistLoading,
+    watchlistError,
+    watchlistMutating,
+    refreshWatchlist,
     removeFromWatchlist,
     addToWatched,
+    clearWatchlistError,
   } = useWatchlist()
   const { toast } = useToast()
 
   /* Local UI state */
-  const [search,  setSearch]  = useState('')
-  const [sortBy,  setSortBy]  = useState('default')
+  const [search, setSearch] = useState('')
+  const [sortBy, setSortBy] = useState('default')
 
-  /* On mount: seed default shows into Redux store if not already present */
-  useEffect(() => {
-    let removedDefaults
-    try {
-      removedDefaults = new Set(JSON.parse(localStorage.getItem(LS_REMOVED_DEFAULTS) || '[]'))
-    } catch {
-      removedDefaults = new Set()
-    }
-
-    const idsToFetch = DEFAULT_SHOW_IDS.filter(id => !removedDefaults.has(id))
-    if (idsToFetch.length > 0) {
-      const defaults = shows.filter(show => idsToFetch.includes(show.id))
-      const existingIds = new Set(watchlist.map(s => String(s.id)))
-      defaults.forEach(show => {
-        if (show?.id && !existingIds.has(String(show.id))) {
-          addToWatchlist(show)
-        }
-      })
-    }
-    // Only run on mount — watchlist as dep would cause infinite loop
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  /* Remove show from watchlist */
-  function handleRemove(id, title) {
-    if (DEFAULT_SHOW_IDS.includes(String(id))) {
-      try {
-        const removed = new Set(JSON.parse(localStorage.getItem(LS_REMOVED_DEFAULTS) || '[]'))
-        removed.add(String(id))
-        localStorage.setItem(LS_REMOVED_DEFAULTS, JSON.stringify([...removed]))
-      } catch { /* ignore */ }
-    }
-    removeFromWatchlist(id)
+  /* Remove show from watchlist (persisted to JSON Server) */
+  async function handleRemove(id, title) {
     const showTitle = title || 'Show'
-    toast.info(`Removed '${showTitle}' from Watchlist`)
+    try {
+      await removeFromWatchlist(id)
+      toast.info(`Removed '${showTitle}' from Watchlist`)
+    } catch (err) {
+      toast.error(err?.message || `Failed to remove '${showTitle}' from Watchlist`)
+    }
   }
 
-  /* Mark as watched (moves to watched list via Redux) */
-  function handleMarkWatched(show) {
-    addToWatched(show)
-    if (DEFAULT_SHOW_IDS.includes(String(show.id))) {
-      try {
-        const removed = new Set(JSON.parse(localStorage.getItem(LS_REMOVED_DEFAULTS) || '[]'))
-        removed.add(String(show.id))
-        localStorage.setItem(LS_REMOVED_DEFAULTS, JSON.stringify([...removed]))
-      } catch { /* ignore */ }
-    }
-    removeFromWatchlist(show.id)
+  /* Mark as watched (adds to /watched and removes from /watchlist in JSON Server) */
+  async function handleMarkWatched(show) {
     const showTitle = show.name || show.title || 'Show'
-    toast.markedAsWatched(showTitle)
+    try {
+      await addToWatched(show)
+      await removeFromWatchlist(show.id)
+      toast.markedAsWatched(showTitle)
+    } catch (err) {
+      toast.error(err?.message || `Failed to mark '${showTitle}' as watched`)
+    }
   }
 
   /* Filtered + sorted watchlist */
   const displayed = watchlist
-    .filter(s =>
+    .filter((s) =>
       ((s.name || s.title) ?? '').toLowerCase().includes(search.toLowerCase())
     )
     .sort((a, b) => {
-      if (sortBy === 'rating') return (b.rating?.average ?? 0) - (a.rating?.average ?? 0)
-      if (sortBy === 'title')  return ((a.name || a.title) ?? '').localeCompare((b.name || b.title) ?? '')
-      return 0 // default = insertion order
+      if (sortBy === 'rating') {
+        const ratingB = Number(b.rating?.average ?? b.rating ?? 0)
+        const ratingA = Number(a.rating?.average ?? a.rating ?? 0)
+        return ratingB - ratingA
+      }
+      if (sortBy === 'title') {
+        return ((a.name || a.title) ?? '').localeCompare((b.name || b.title) ?? '')
+      }
+      return 0
     })
 
-
-  /* Render */
   return (
     <DashboardLayout>
       <div className={styles.page}>
-
         {/* Deep Space Background */}
         <div className={styles.bgScene} aria-hidden="true">
           <div className={styles.bgGlow1} />
@@ -147,7 +103,7 @@ export default function WatchlistPage2() {
           <div className={styles.bgGlow3} />
         </div>
 
-        {/* Page header*/}
+        {/* Page header */}
         <header className={styles.pageHeader}>
           <div className={styles.headerContent}>
             <div className={styles.headerLeft}>
@@ -155,7 +111,9 @@ export default function WatchlistPage2() {
               <div>
                 <h1 className={styles.pageTitle}>My Watchlist</h1>
                 <p className={styles.pageSubtitle}>
-                  {watchlist.length} {watchlist.length === 1 ? 'show' : 'shows'} saved
+                  {watchlistLoading
+                    ? 'Syncing with server…'
+                    : `${watchlist.length} ${watchlist.length === 1 ? 'show' : 'shows'} saved`}
                 </p>
               </div>
             </div>
@@ -170,7 +128,7 @@ export default function WatchlistPage2() {
                   type="search"
                   placeholder="Search your watchlist…"
                   value={search}
-                  onChange={e => setSearch(e.target.value)}
+                  onChange={(e) => setSearch(e.target.value)}
                   aria-label="Search watchlist"
                 />
               </div>
@@ -181,7 +139,7 @@ export default function WatchlistPage2() {
                   id="watchlistSort"
                   className={styles.sortSelect}
                   value={sortBy}
-                  onChange={e => setSortBy(e.target.value)}
+                  onChange={(e) => setSortBy(e.target.value)}
                   aria-label="Sort watchlist"
                 >
                   <option value="default">Default</option>
@@ -198,26 +156,66 @@ export default function WatchlistPage2() {
                 </svg>
                 <span>Watched</span>
               </Link>
-
             </div>
           </div>
         </header>
 
         {/* Main content */}
-        <main className={styles.main} id="watchlistMain">
+        <main className={styles.main} id="watchlistMain" aria-busy={watchlistLoading || watchlistMutating}>
+          {/* Error state banner */}
+          {watchlistError && (
+            <div className={styles.statusBanner} role="alert">
+              <div className={styles.statusBannerContent}>
+                <span className={styles.statusBannerTitle}>Could not load Watchlist</span>
+                <p className={styles.statusBannerMsg}>{watchlistError}</p>
+              </div>
+              <div className={styles.statusBannerActions}>
+                <button
+                  type="button"
+                  className={styles.retryBtn}
+                  onClick={() => refreshWatchlist().catch(() => {})}
+                  disabled={watchlistLoading}
+                >
+                  {watchlistLoading ? 'Retrying…' : 'Retry'}
+                </button>
+                <button
+                  type="button"
+                  className={styles.dismissBtn}
+                  onClick={clearWatchlistError}
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
 
-          {/* Empty state */}
-          {watchlist.length === 0 && <EmptyState2 />}
+          {/* Loading state */}
+          {watchlistLoading && (
+            <div aria-label="Loading watchlist">
+              <div className={styles.loadingNote} role="status">
+                <span className={styles.spinner} aria-hidden="true" />
+                <span>Loading your watchlist from server…</span>
+              </div>
+              <div className={styles.grid}>
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div key={idx} className={styles.skeleton} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Empty state (only when not loading and no load error) */}
+          {!watchlistLoading && !watchlistError && watchlist.length === 0 && <EmptyState2 />}
 
           {/* No search results */}
-          {watchlist.length > 0 && displayed.length === 0 && search && (
+          {!watchlistLoading && watchlist.length > 0 && displayed.length === 0 && search && (
             <div className={styles.noResults} role="status">
-              No shows matched "<strong>{search}</strong>"
+              No shows matched &ldquo;<strong>{search}</strong>&rdquo;
             </div>
           )}
 
           {/* Movie grid */}
-          {displayed.length > 0 && (
+          {!watchlistLoading && displayed.length > 0 && (
             <div className={styles.grid} role="list" aria-label="Watchlist shows">
               {displayed.map((show, index) => (
                 <div

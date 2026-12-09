@@ -713,6 +713,10 @@ export default function MovieDetailsPage() {
           isOpen={isPlayerOpen}
           onClose={() => setIsPlayerOpen(false)}
           movieTitle={movie.title}
+          movieId={movie.id}
+          videoUrl={movie.videoUrl}
+          trailerUrl={movie.trailerUrl}
+          mediaType={movie.mediaType || mediaTypeParam}
         />
       </div>
     </DashboardLayout>

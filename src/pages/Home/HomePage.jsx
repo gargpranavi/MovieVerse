@@ -511,6 +511,10 @@ export default function HomePage() {
         isOpen={isPlayerOpen}
         onClose={() => setIsPlayerOpen(false)}
         movieTitle={featured?.title || 'MovieVerse'}
+        movieId={featured?.id}
+        videoUrl={featured?.videoUrl}
+        trailerUrl={featured?.trailerUrl}
+        mediaType={featured?.mediaType}
       />
 
       <MovieInfoModal

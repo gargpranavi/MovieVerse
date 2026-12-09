@@ -55,10 +55,74 @@
 
 /* ── Header ── */
 .header {
-  padding: 24px 32px 16px;
+  padding: 24px 80px 16px 32px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headerMeta {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.modeSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.modeBtn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.modeBtn:hover {
+  color: #ffffff;
+}
+
+.modeBtnActive {
+  background: var(--gold-mid, #D4A017);
+  color: #0d0d11;
+}
+
+.playerFallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 6;
+}
+
+.fallbackBtn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 160, 23, 0.5);
+  background: rgba(212, 160, 23, 0.2);
+  color: #f5c842;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .nowPlaying {

@@ -488,6 +488,127 @@
   transform: translateX(-50%) translateY(0);
 }
 
+/* Skeleton (portrait) */
+.skeleton {
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 0%,
+    rgba(255,255,255,0.08) 50%,
+    rgba(255,255,255,0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: wdSkeletonShimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes wdSkeletonShimmer {
+  0%   { background-position:  200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Loading & Error States */
+.statusBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+  backdrop-filter: blur(12px);
+}
+
+.statusBannerContent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.statusBannerTitle {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fca5a5;
+}
+
+.statusBannerMsg {
+  font-size: 0.85rem;
+  color: rgba(254, 202, 202, 0.88);
+  margin: 0;
+}
+
+.statusBannerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.retryBtn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(70, 211, 105, 0.45);
+  background: rgba(70, 211, 105, 0.16);
+  color: var(--green);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.retryBtn:hover:not(:disabled) {
+  background: rgba(70, 211, 105, 0.28);
+  transform: translateY(-1px);
+}
+
+.retryBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dismissBtn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.dismissBtn:hover {
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.loadingNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(70, 211, 105, 0.25);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: wdSpin 0.8s linear infinite;
+}
+
+@keyframes wdSpin {
+  to { transform: rotate(360deg); }
+}
+
 /* Responsive */
 @media (max-width: 1200px) {
   .grid {
