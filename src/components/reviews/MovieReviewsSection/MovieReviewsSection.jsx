@@ -9,7 +9,7 @@ import {
 } from '../../../services/api/api.js'
 import styles from './MovieReviewsSection.module.css'
 
-export default function MovieReviewsSection({ movieId }) {
+export default function MovieReviewsSection({ movieId, refreshKey = 0 }) {
   const { user } = useAuth()
   const { toast } = useToast()
 
@@ -47,7 +47,7 @@ export default function MovieReviewsSection({ movieId }) {
 
   useEffect(() => {
     loadReviews()
-  }, [loadReviews])
+  }, [loadReviews, refreshKey])
 
   async function handleSubmit(e) {
     e.preventDefault()

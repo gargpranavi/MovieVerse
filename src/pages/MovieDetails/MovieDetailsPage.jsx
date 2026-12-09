@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
 import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
-import { useWatchlist } from '../../context/index.js'
+import { useWatchlist, useAuth } from '../../context/index.js'
 import { useToast } from '../../components/common/Toast/index.js'
 import { getUserRating, getUserReview, saveUserRating, saveUserReview } from '../../utils/reviews.js'
 import VideoPlayerModal from '../../components/player/VideoPlayerModal/VideoPlayerModal.jsx'
@@ -13,9 +13,8 @@ import {
 } from '../../services/api/tmdbApi.js'
 // Member 3 components
 import MovieDetailsTabs from '../../components/movie/MovieDetailsTabs/MovieDetailsTabs.jsx'
-import CommunityReviewForm from '../../components/reviews/CommunityReviewForm/CommunityReviewForm.jsx'
-import CommunityReviewsList from '../../components/reviews/CommunityReviewsList/CommunityReviewsList.jsx'
-import { getReviewsForMovie } from '../../utils/communityReviews.js'
+import MovieReviewsSection from '../../components/reviews/MovieReviewsSection/MovieReviewsSection.jsx'
+import { createMovieReview } from '../../services/api/api.js'
 import styles from './MovieDetailsPage.module.css'
 
 function PlayIcon() {
@@ -87,6 +86,7 @@ export default function MovieDetailsPage() {
   const location   = useLocation()
 
   // ── Global Context ────────────────────────────────────────────────────────
+  const { user } = useAuth()
   const {
     isInWatchlist,
     toggleWatchlist,
@@ -180,9 +180,7 @@ export default function MovieDetailsPage() {
 
   // Member 3: Tab navigation state
   const [activeTab, setActiveTab] = useState('overview')
-
-  // Member 3: Community reviews state
-  const [communityReviews, setCommunityReviews] = useState([])
+  const [reviewsRefreshKey, setReviewsRefreshKey] = useState(0)
 
   // Rating & Review State
   const [userRating,       setUserRating]       = useState(0)
@@ -215,11 +213,6 @@ export default function MovieDetailsPage() {
     }
   }, [movie, id])
 
-  // Member 3: Load community reviews when movie changes
-  useEffect(() => {
-    if (!movie) return
-    setCommunityReviews(getReviewsForMovie(movie.id))
-  }, [movie, id])
 
   // ── Loading state (TMDB fetch in progress) ────────────────────────────────
   if (tmdbLoading) {
@@ -310,7 +303,7 @@ export default function MovieDetailsPage() {
     toast.success(`Rated ${rate} ★`)
   }
 
-  const handleReviewSubmit = (e) => {
+  const handleReviewSubmit = async (e) => {
     e.preventDefault()
     if (!reviewText.trim()) return
     const movieTitle = movie.title || movie.name || 'Movie'
@@ -320,6 +313,20 @@ export default function MovieDetailsPage() {
       reviewDate: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
     })
     setIsReviewFormOpen(false)
+
+    try {
+      await createMovieReview({
+        movieId: movie.id,
+        userId: user?.id || 'u1',
+        userName: user?.displayName || user?.name || 'MovieVerse User',
+        rating: userRating || 5,
+        comment: reviewText,
+      })
+      setReviewsRefreshKey((k) => k + 1)
+    } catch (err) {
+      console.warn('[MovieDetailsPage] Could not sync review to JSON Server:', err.message)
+    }
+
     toast.reviewSubmitted()
   }
 
@@ -649,18 +656,14 @@ export default function MovieDetailsPage() {
         </div>
         </div>{/* end Trailers & Media tab panel */}
 
-        {/* ── User Reviews & Ratings Tab (Member 3) ────────────────────── */}
+        {/* ── User Reviews & Ratings Tab ──────────────────────────────── */}
         <div
           id="details-panel-reviews"
           role="tabpanel"
           aria-labelledby="details-tab-reviews"
           hidden={activeTab !== 'reviews'}
         >
-          <CommunityReviewForm
-            movieId={movie.id}
-            onReviewAdded={() => setCommunityReviews(getReviewsForMovie(movie.id))}
-          />
-          <CommunityReviewsList reviews={communityReviews} />
+          <MovieReviewsSection movieId={movie.id} refreshKey={reviewsRefreshKey} />
         </div>{/* end User Reviews tab panel */}
 
         {/* Actor Detail Modal */}
