@@ -41,6 +41,29 @@ const CATEGORIES = [
 // ── Number of skeleton cards to show on initial load ─────────────────────────
 const SKELETON_COUNT = 15
 
+const GENRE_ALIASES = {
+  'Science-Fiction': ['Science-Fiction', 'Sci-Fi', 'Science Fiction'],
+}
+
+const SORT_COMPARATORS = {
+  rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0),
+  release_date: (a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0),
+}
+
+function matchesGenre(movie, selectedGenre) {
+  if (selectedGenre === 'all') return true
+  if (!Array.isArray(movie.genres)) return false
+
+  if (selectedGenre === 'Animation') {
+    return movie.genres.some((g) => g === 'Animation' || g.toLowerCase().includes('anim'))
+  }
+
+  const accepted = GENRE_ALIASES[selectedGenre]
+  return accepted
+    ? movie.genres.some((g) => accepted.includes(g))
+    : movie.genres.includes(selectedGenre)
+}
+
 // ── Retry icon ────────────────────────────────────────────────────────────────
 function RetryIcon() {
   return (
@@ -132,59 +155,28 @@ export default function MoviesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialLoad])
 
+  // ── Reset filters back to defaults ────────────────────────────────────────
+  const handleClearFilters = useCallback(() => {
+    setSortBy('default')
+    setGenre('all')
+  }, [])
+
   // ── Category change handler ───────────────────────────────────────────────
   const handleCategoryChange = useCallback((key) => {
     if (key === category) return
     setCategory(key)
-    // Reset filters when category changes so user starts fresh
-    setSortBy('default')
-    setGenre('all')
-  }, [category])
+    handleClearFilters()
+  }, [category, handleClearFilters])
 
-  // ── Member 3: client-side filter + sort (applied to already-loaded movies) ──
-  // Never mutates the original movies array — creates a copy first.
+  // ── Client-side filter + sort (applied to already-loaded movies) ──────────
   const filteredMovies = useMemo(() => {
-    // Start with a shallow copy so the original is never mutated
-    let result = [...movies]
+    const filtered = genre === 'all'
+      ? movies
+      : movies.filter((movie) => matchesGenre(movie, genre))
 
-    // 1. Filter by genre (skip if 'all')
-    if (genre !== 'all') {
-      result = result.filter((m) => {
-        // genres can be an array of strings; some() checks if any matches
-        return Array.isArray(m.genres) && m.genres.some((g) => {
-          if (genre === 'Animation') {
-            // Match Animation OR Anime genre labels
-            return g === 'Animation' || g.toLowerCase().includes('anim')
-          }
-          if (genre === 'Science-Fiction') {
-            return g === 'Science-Fiction' || g === 'Sci-Fi' || g === 'Science Fiction'
-          }
-          return g === genre
-        })
-      })
-    }
-
-    // 2. Sort (skip if 'default' — leave in API order which is already popularity)
-    if (sortBy === 'rating') {
-      // Sort by TMDB vote_average descending; treat null/undefined as 0
-      result = result.slice().sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
-    } else if (sortBy === 'release_date') {
-      // Sort by year descending; year is stored as a 4-digit string e.g. "2024"
-      result = result.slice().sort((a, b) => {
-        const ya = parseInt(a.year, 10) || 0
-        const yb = parseInt(b.year, 10) || 0
-        return yb - ya
-      })
-    }
-
-    return result
+    const compare = SORT_COMPARATORS[sortBy]
+    return compare ? [...filtered].sort(compare) : filtered
   }, [movies, sortBy, genre])
-
-  // ── Clear all filters back to defaults ──────────────────────────────────
-  const handleClearFilters = () => {
-    setSortBy('default')
-    setGenre('all')
-  }
 
   // ── Whether any filter/sort is active ────────────────────────────────────
   const isFiltering = sortBy !== 'default' || genre !== 'all'

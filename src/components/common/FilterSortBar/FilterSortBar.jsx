@@ -23,45 +23,56 @@ export const SORT_OPTIONS = [
   { value: 'release_date', label: 'Release Date (Newest First)' },
 ]
 
-export default function FilterSortBar({ sortBy, genre, onSortChange, onGenreChange, onClear, filteredCount, totalCount, isFiltering }) {
-  const hasFilters = sortBy !== 'default' || genre !== 'all'
+function FilterSelect({ id, label, value, options, onChange }) {
+  return (
+    <div className={styles.controlGroup}>
+      <label htmlFor={id} className={styles.controlLabel}>{label}</label>
+      <select
+        id={id}
+        className={styles.select}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>{opt.label}</option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
+export default function FilterSortBar({
+  sortBy,
+  genre,
+  onSortChange,
+  onGenreChange,
+  onClear,
+  filteredCount,
+  totalCount,
+  isFiltering,
+}) {
+  const hasActiveFilters = isFiltering ?? (sortBy !== 'default' || genre !== 'all')
 
   return (
     <div className={styles.bar}>
-      {/* Left side: dropdowns */}
       <div className={styles.controls}>
-        {/* Sort By dropdown */}
-        <div className={styles.controlGroup}>
-          <label htmlFor="movies-sort" className={styles.controlLabel}>Sort By</label>
-          <select
-            id="movies-sort"
-            className={styles.select}
-            value={sortBy}
-            onChange={(e) => onSortChange(e.target.value)}
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-        </div>
+        <FilterSelect
+          id="movies-sort"
+          label="Sort By"
+          value={sortBy}
+          options={SORT_OPTIONS}
+          onChange={onSortChange}
+        />
 
-        {/* Filter By Genre dropdown */}
-        <div className={styles.controlGroup}>
-          <label htmlFor="movies-genre" className={styles.controlLabel}>Genre</label>
-          <select
-            id="movies-genre"
-            className={styles.select}
-            value={genre}
-            onChange={(e) => onGenreChange(e.target.value)}
-          >
-            {GENRE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-        </div>
+        <FilterSelect
+          id="movies-genre"
+          label="Genre"
+          value={genre}
+          options={GENRE_OPTIONS}
+          onChange={onGenreChange}
+        />
 
-        {/* Clear Filters button — only visible when filters are active */}
-        {hasFilters && (
+        {hasActiveFilters && (
           <button
             className={styles.clearBtn}
             onClick={onClear}
@@ -73,8 +84,7 @@ export default function FilterSortBar({ sortBy, genre, onSortChange, onGenreChan
         )}
       </div>
 
-      {/* Right side: result count indicator */}
-      {isFiltering && (
+      {hasActiveFilters && (
         <div className={styles.resultInfo}>
           <span>
             Showing <strong>{filteredCount}</strong> of <strong>{totalCount}</strong> loaded
