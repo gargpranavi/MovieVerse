@@ -12,7 +12,8 @@ const GEMINI_CHAT_URL =
 
 const SYSTEM_PROMPT =
   'You are MovieVerse Assistant, a friendly movie, TV series, and anime guide. ' +
-  'Keep replies concise, helpful, and focused on films, shows, genres, and watchlists.'
+  'Keep replies concise, helpful, and focused on films, shows, genres, and watchlists. ' +
+  'Reply in plain text only — do not use Markdown formatting like *italics* or **bold**.'
 
 /** Returns true if a Gemini API key is available for live chatbot replies. */
 export function hasChatbotApiKey() {
@@ -87,7 +88,8 @@ export async function sendChatMessage(history = [], userMessage = '') {
   }
 
   const data = await res.json()
-  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+  const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+  const reply = rawReply?.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*(.*?)\*/g, '$1')
 
   if (!reply) {
     throw new Error('Empty response from Chatbot API. Please try again.')

@@ -20,6 +20,12 @@ jest.mock('../components/layout/DashboardLayout/DashboardLayout.jsx', () => ({
   default: ({ children }) => <div>{children}</div>,
 }))
 
+jest.mock('../services/auth/googleAuth.js', () => ({
+  requestGoogleProfile: jest.fn(),
+  isGoogleOAuthConfigured: jest.fn(() => false),
+  getGoogleClientId: jest.fn(() => ''),
+}))
+
 jest.mock('../services/api/api.js', () => ({
   fetchCatalogMovies: jest.fn(),
   fetchWatchlist: jest.fn(),
