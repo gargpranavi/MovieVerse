@@ -9,7 +9,8 @@
     "server": "json-server --watch db.json --port 5000",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node scripts/verify-hero.js",
+    "test": "jest",
+    "verify": "node scripts/verify-hero.js",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -20,12 +21,36 @@
     "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-react": "^8.1.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
+    "babel-jest": "^30.5.2",
+    "babel-plugin-transform-import-meta": "^3.1.0",
     "concurrently": "^10.1.0",
+    "identity-obj-proxy": "^3.0.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "json-server": "^0.17.4",
     "oxlint": "^1.75.0",
     "vite": "^8.2.0"
+  },
+  "babel": {
+    "presets": [
+      ["@babel/preset-env", { "targets": { "node": "current" } }],
+      ["@babel/preset-react", { "runtime": "automatic" }]
+    ],
+    "plugins": ["babel-plugin-transform-import-meta"]
+  },
+  "jest": {
+    "testEnvironment": "jsdom",
+    "moduleNameMapper": {
+      "\\.(css|less|scss|sass)$": "identity-obj-proxy"
+    },
+    "testPathIgnorePatterns": ["/node_modules/", "/dist/", "/scratch/"]
   }
 }
