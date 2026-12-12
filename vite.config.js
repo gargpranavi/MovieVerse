@@ -8,9 +8,9 @@ function tmdbHttp2ProxyPlugin() {
   function getH2Client() {
     if (!h2Client || h2Client.destroyed || h2Client.closed) {
       h2Client = http2.connect('https://api.themoviedb.org:443')
-      h2Client.on('error', () => {
-        h2Client = null
-      })
+      h2Client.on('error', () => { h2Client = null })
+      h2Client.on('close', () => { h2Client = null })
+      h2Client.on('goaway', () => { h2Client = null })
     }
     return h2Client
   }

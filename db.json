@@ -289,9 +289,66 @@
         "network": "Unknown"
       },
       "id": 1
+    },
+    {
+      "userId": "google-107654067460740430201",
+      "movieId": "tmdb-791523",
+      "addedAt": "2026-12-14",
+      "movie": {
+        "id": "tmdb-791523",
+        "tmdbId": 791523,
+        "title": "Wildwood",
+        "image": "https://image.tmdb.org/t/p/w500/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg",
+        "backdrop": "https://image.tmdb.org/t/p/w1280/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg",
+        "rating": 8.3,
+        "genres": [
+          "Animation",
+          "Fantasy",
+          "Adventure"
+        ],
+        "year": "2026",
+        "description": "Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as they embark on a desperate quest to rescue Prue's abducted baby brother from a murder of crows led by a mysterious woman named Alexandra.",
+        "mediaType": "movie",
+        "source": "tmdb",
+        "status": "Released",
+        "ageRating": "U/A 16+",
+        "duration": "132 min",
+        "language": "EN",
+        "network": "LAIKA"
+      },
+      "id": 2
     }
   ],
-  "watched": [],
+  "watched": [
+    {
+      "userId": "google-107654067460740430201",
+      "movieId": "tmdb-791523",
+      "watchedAt": "14 Dec 2026",
+      "movie": {
+        "id": "tmdb-791523",
+        "tmdbId": 791523,
+        "title": "Wildwood",
+        "image": "https://image.tmdb.org/t/p/w500/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg",
+        "backdrop": "https://image.tmdb.org/t/p/w1280/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg",
+        "rating": 8.3,
+        "genres": [
+          "Animation",
+          "Fantasy",
+          "Adventure"
+        ],
+        "year": "2026",
+        "description": "Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as they embark on a desperate quest to rescue Prue's abducted baby brother from a murder of crows led by a mysterious woman named Alexandra.",
+        "mediaType": "movie",
+        "source": "tmdb",
+        "status": "Released",
+        "ageRating": "U/A 16+",
+        "duration": "132 min",
+        "language": "EN",
+        "network": "LAIKA"
+      },
+      "id": 1
+    }
+  ],
   "reviews": [
     {
       "id": "r1",

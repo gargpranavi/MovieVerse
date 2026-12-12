@@ -26,6 +26,7 @@ import styles                  from './ProfilePage.module.css'
 import { useAuth }             from '../../context/index.js'
 import { useWatchlist }        from '../../context/index.js'
 import { useToast }            from '../../components/common/Toast/index.js'
+import { getLikes }            from '../../utils/likes.js'
 import { useSelector, useDispatch } from 'react-redux'
 import {
   selectPreferences,
@@ -89,6 +90,15 @@ function PenIcon() {
          strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+    </svg>
+  )
+}
+
+function HeartIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
     </svg>
   )
 }
@@ -175,25 +185,29 @@ export default function ProfilePage() {
     toast.info(`Redux state updated: ${key} = ${nextVal ? 'ON' : 'OFF'}`)
   }
 
-  // ── Local state for reviews/ratings (not yet in global context) ──────────
+  // ── Local state for reviews/ratings/favourites ───────────────────────────
   const [reviews, setReviews] = useState([])
   const [ratings, setRatings] = useState([])
+  const [favourites, setFavourites] = useState([])
 
-  /* Load reviews/ratings from localStorage and re-sync when updated */
+  /* Load reviews/ratings/favourites from localStorage and re-sync when updated */
   useEffect(() => {
     function refresh() {
       setReviews(loadLS(LS_REVIEWS))
       setRatings(loadLS(LS_RATINGS))
+      setFavourites(getLikes())
     }
     refresh()
 
     window.addEventListener('reviewsUpdated', refresh)
     window.addEventListener('ratingsUpdated', refresh)
+    window.addEventListener('likesUpdated',   refresh)
     window.addEventListener('storage',        refresh)
 
     return () => {
       window.removeEventListener('reviewsUpdated', refresh)
       window.removeEventListener('ratingsUpdated', refresh)
+      window.removeEventListener('likesUpdated',   refresh)
       window.removeEventListener('storage',        refresh)
     }
   }, [])
@@ -291,6 +305,42 @@ export default function ProfilePage() {
                 ) : (
                   <div className={styles.recentGrid}>
                     {recentWatched.map((show, i) => (
+                      <div
+                        key={show.id ?? i}
+                        className={styles.recentCardDrop}
+                        style={{ animationDelay: `${i * 0.07}s` }}
+                      >
+                        <RecentMovieCard show={show} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Favourites */}
+              <div className={styles.panel} id="profile-favourites">
+                <div className={styles.panelHeader}>
+                  <div className={styles.panelTitleRow}>
+                    <span className={styles.panelIcon}><HeartIcon /></span>
+                    <h2 className={styles.panelTitle}>Favourites</h2>
+                    <span className={styles.panelBadge}>{favourites.length}</span>
+                  </div>
+                  {favourites.length > 0 && (
+                    <Link to="/favourites" className={styles.panelLink}>View all →</Link>
+                  )}
+                </div>
+
+                {favourites.length === 0 ? (
+                  <div className={styles.emptyState}>
+                    <div className={styles.emptyIcon}><HeartIcon /></div>
+                    <p className={styles.emptyText}>No favourite movies yet.</p>
+                    <Link to="/home" className={styles.emptyAction}>
+                      Click the heart on any movie to save it here
+                    </Link>
+                  </div>
+                ) : (
+                  <div className={styles.recentGrid}>
+                    {favourites.slice(0, 6).map((show, i) => (
                       <div
                         key={show.id ?? i}
                         className={styles.recentCardDrop}

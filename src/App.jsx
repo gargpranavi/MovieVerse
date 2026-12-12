@@ -6,6 +6,7 @@ import ProtectedRoute from './components/layout/ProtectedRoute/ProtectedRoute.js
 const LoginPage = React.lazy(() => import('./pages/Login/LoginPage.jsx'))
 const WatchlistPage2 = React.lazy(() => import('./pages/Watchlist/WatchlistPage2.jsx'))
 const WatchedPage2 = React.lazy(() => import('./pages/Watched/WatchedPage2.jsx'))
+const FavouritesPage = React.lazy(() => import('./pages/Favourites/FavouritesPage.jsx'))
 const ProfilePage = React.lazy(() => import('./pages/Profile/ProfilePage.jsx'))
 const AnimePage = React.lazy(() => import('./pages/Anime/AnimePage.jsx'))
 const AnimeDetailsPage = React.lazy(() => import('./pages/AnimeDetails/AnimeDetailsPage.jsx'))
@@ -50,6 +51,9 @@ function App() {
       } />
       <Route path="/watched" element={
         <ProtectedRoute><WatchedPage2 /></ProtectedRoute>
+      } />
+      <Route path="/favourites" element={
+        <ProtectedRoute><FavouritesPage /></ProtectedRoute>
       } />
       <Route path="/profile" element={
         <ProtectedRoute><ProfilePage /></ProtectedRoute>

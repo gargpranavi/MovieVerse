@@ -6,6 +6,7 @@ import { useWatchlist, useAuth } from '../../../context/index.js'
 import { useDebounce } from '../../../hooks/useDebounce.js'
 import { searchMulti } from '../../../services/api/tmdbApi.js'
 import { searchAnime } from '../../../services/api/animeApi.js'
+import { getLikes } from '../../../utils/likes.js'
 import styles from './TopNavbar.module.css'
 
 const NAV_ITEMS = [
@@ -85,6 +86,17 @@ export default function TopNavbar() {
 
   const { watchlistCount, watchedCount } = useWatchlist()
   const { user, signOut: authSignOut } = useAuth()
+  const [favouritesCount, setFavouritesCount] = useState(() => getLikes().length)
+
+  useEffect(() => {
+    const syncLikes = () => setFavouritesCount(getLikes().length)
+    window.addEventListener('likesUpdated', syncLikes)
+    window.addEventListener('storage', syncLikes)
+    return () => {
+      window.removeEventListener('likesUpdated', syncLikes)
+      window.removeEventListener('storage', syncLikes)
+    }
+  }, [])
 
   const navigate = useNavigate()
 
@@ -675,6 +687,22 @@ export default function TopNavbar() {
                   </span>
                   <span>Watched Movies</span>
                   {watchedCount > 0 && <span className={styles.dropdownCountBadge}>{watchedCount}</span>}
+                </Link>
+
+                <Link
+                  to="/favourites"
+                  className={styles.profileMenuItem}
+                  onClick={() => setIsProfileOpen(false)}
+                  role="menuitem"
+                  id="navbar-goto-favourites"
+                >
+                  <span className={styles.profileMenuIcon}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </span>
+                  <span>Favourites</span>
+                  {favouritesCount > 0 && <span className={styles.dropdownCountBadge}>{favouritesCount}</span>}
                 </Link>
               </nav>
 
