@@ -140,11 +140,17 @@ export default function TopNavbar() {
     setIsSearching(true)
 
     async function executeSearch() {
+      const withTimeout = (promise, ms = 3500) =>
+        Promise.race([
+          promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Search timeout')), ms)),
+        ])
+
       try {
-        // Query TMDB and Anime databases concurrently
+        // Query TMDB and Anime databases concurrently with a 3.5s cap so slow APIs never hang search
         const [tmdbRes, animeRes] = await Promise.allSettled([
-          searchMulti(debouncedSearchTerm),
-          searchAnime(debouncedSearchTerm, 8),
+          withTimeout(searchMulti(debouncedSearchTerm), 3500),
+          withTimeout(searchAnime(debouncedSearchTerm, 8), 3500),
         ])
 
         if (isCancelled) return

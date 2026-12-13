@@ -2,7 +2,7 @@
 
 # 🎬 MovieVerse
 
-### *Discover. Watch. Rememvber.*
+### *Discover. Watch. Remember.*
 
 An AI-powered **Movie, TV Series, and Anime Discovery & Watchlist Platform** built with **React 19**, **Vite 8**, **Redux Toolkit**, **Google OAuth 2.0**, **Google Gemini AI**, **TMDB**, **Jikan**, and **JSON Server**.
 
@@ -16,7 +16,7 @@ An AI-powered **Movie, TV Series, and Anime Discovery & Watchlist Platform** bui
 
 <br />
 
-<img src="./Screenshot%20From%202026-12-15%2017-29-38.png" alt="MovieVerse Application Preview" width="100%" />
+<img src="./Screenshot From 2026-12-15 17-29-38.png" alt="MovieVerse Application Preview" width="100%" />
 
 </div>
 
