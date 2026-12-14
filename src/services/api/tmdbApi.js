@@ -49,7 +49,7 @@ import { shows as localShows } from '../../data/index.js'
 const TMDB_BASE = (
   import.meta.env.VITE_TMDB_BASE_URL && import.meta.env.VITE_TMDB_BASE_URL !== 'https://api.themoviedb.org/3'
     ? import.meta.env.VITE_TMDB_BASE_URL
-    : (import.meta.env.DEV ? '/tmdb-proxy/3' : 'https://api.themoviedb.org/3')
+    : '/tmdb-proxy/3'
 )
 
 function getBaseOrigin() {
