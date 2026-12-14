@@ -35,7 +35,7 @@ export function hasGeminiApiKey() {
 }
 
 // ── Gemini 1.5 Flash Endpoint ────────────────────────────────────────────────
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'
+const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
 
 /**
  * Natural Language Vibe Search
