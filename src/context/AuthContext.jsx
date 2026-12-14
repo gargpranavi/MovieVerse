@@ -54,8 +54,14 @@ const DEMO_SESSION = {
 }
 
 function getInitialState() {
-  const session = getSession() || DEMO_SESSION
-  return { session, user: buildUser(session), isAuthenticated: true, loading: false, error: null }
+  const session = getSession()
+  return {
+    session,
+    user: buildUser(session),
+    isAuthenticated: Boolean(session),
+    loading: false,
+    error: null,
+  }
 }
 
 // ── Reducer ───────────────────────────────────────────────────────────────────
