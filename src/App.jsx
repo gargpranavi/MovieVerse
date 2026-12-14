@@ -1,22 +1,25 @@
+import React, { Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
-
-import LoginPage from './pages/Login/LoginPage.jsx'
-import WatchlistPage2 from './pages/Watchlist/WatchlistPage2.jsx'
-import WatchedPage2 from './pages/Watched/WatchedPage2.jsx'
-import ProfilePage from './pages/Profile/ProfilePage.jsx'
-import AnimePage from './pages/Anime/AnimePage.jsx'
-import AnimeDetailsPage from './pages/AnimeDetails/AnimeDetailsPage.jsx'
 import ProtectedRoute from './components/layout/ProtectedRoute/ProtectedRoute.jsx'
 
-import HomePage from './pages/Home/HomePage.jsx'
-import MoviesPage from './pages/Movies/MoviesPage.jsx'
-import TvSeriesPage from './pages/TvSeries/TvSeriesPage.jsx'
-import MovieDetailsPage from './pages/MovieDetails/MovieDetailsPage.jsx'
-import AiFeaturesPage from './pages/AiFeatures/AiFeaturesPage.jsx'
+// Load page components only when their routes are visited (code splitting)
+const LoginPage = React.lazy(() => import('./pages/Login/LoginPage.jsx'))
+const WatchlistPage2 = React.lazy(() => import('./pages/Watchlist/WatchlistPage2.jsx'))
+const WatchedPage2 = React.lazy(() => import('./pages/Watched/WatchedPage2.jsx'))
+const ProfilePage = React.lazy(() => import('./pages/Profile/ProfilePage.jsx'))
+const AnimePage = React.lazy(() => import('./pages/Anime/AnimePage.jsx'))
+const AnimeDetailsPage = React.lazy(() => import('./pages/AnimeDetails/AnimeDetailsPage.jsx'))
+const HomePage = React.lazy(() => import('./pages/Home/HomePage.jsx'))
+const MoviesPage = React.lazy(() => import('./pages/Movies/MoviesPage.jsx'))
+const TvSeriesPage = React.lazy(() => import('./pages/TvSeries/TvSeriesPage.jsx'))
+const MovieDetailsPage = React.lazy(() => import('./pages/MovieDetails/MovieDetailsPage.jsx'))
+const AiFeaturesPage = React.lazy(() => import('./pages/AiFeatures/AiFeaturesPage.jsx'))
 
 function App() {
   return (
-    <Routes>
+    // Suspense displays a fallback message while a lazy-loaded page is loading
+    <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Loading page...</div>}>
+      <Routes>
       {/* Default → Home (ProtectedRoute guards and redirects to /login if needed) */}
       <Route path="/" element={<Navigate to="/home" replace />} />
 
@@ -83,7 +86,8 @@ function App() {
       <Route path="/settings" element={
         <ProtectedRoute><HomePage /></ProtectedRoute>
       } />
-    </Routes>
+      </Routes>
+    </Suspense>
   )
 }
 
