@@ -6,7 +6,7 @@
    and still uses local data (those items are stored locally by ID).
 */
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import DashboardLayout    from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
 import MovieCarousel      from '../../components/movie/MovieCarousel/MovieCarousel.jsx'
@@ -14,11 +14,14 @@ import VideoPlayerModal   from '../../components/player/VideoPlayerModal/VideoPl
 import MovieInfoModal     from '../../components/movie/MovieInfoModal/MovieInfoModal.jsx'
 import MovieCard          from '../../components/movie/MovieCard/MovieCard.jsx'
 import MovieSkeletonCard  from '../../components/movie/MovieSkeletonCard/MovieSkeletonCard.jsx'
+import FilterSortBar, { EmptyFilterState } from '../../components/common/FilterSortBar/FilterSortBar.jsx'
 import { useWatchlist }        from '../../context/index.js'
 import { useToast }            from '../../components/common/Toast/index.js'
 import { shows }          from '../../data/index.js'
 import { useTmdb }        from '../../hooks/useTmdb.js'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll.js'
+import { useFilterSort }  from '../../hooks/useFilterSort.js'
+import { filterAndSortItems, dedupeItemsById } from '../../utils/filterSort.js'
 import {
   fetchTrending,
   fetchTopRatedMovies,
@@ -127,6 +130,14 @@ export default function HomePage() {
   // Dynamic filter state (watchlist / watched / genre / network / language / status)
   const [listTitle,    setListTitle]    = useState('')
   const [filteredList, setFilteredList] = useState([])
+  const {
+    sortBy,
+    genre,
+    setSortBy,
+    setGenre,
+    handleClearFilters,
+    isFiltering,
+  } = useFilterSort()
 
   // Route / query param parsing
   const path           = location.pathname
@@ -215,6 +226,46 @@ export default function HomePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [discoverInitialLoad])
 
+  // ── Client-side filter + sort (shared across Home sections & filter view) ─
+  const filteredTrending = useMemo(
+    () => filterAndSortItems(trending, { genre, sortBy }),
+    [trending, genre, sortBy]
+  )
+  const filteredTopRated = useMemo(
+    () => filterAndSortItems(topRated, { genre, sortBy }),
+    [topRated, genre, sortBy]
+  )
+  const filteredNowPlaying = useMemo(
+    () => filterAndSortItems(nowPlaying, { genre, sortBy }),
+    [nowPlaying, genre, sortBy]
+  )
+  const filteredPopularTV = useMemo(
+    () => filterAndSortItems(popularTV, { genre, sortBy }),
+    [popularTV, genre, sortBy]
+  )
+  const filteredDiscoverItems = useMemo(
+    () => filterAndSortItems(discoverItems, { genre, sortBy }),
+    [discoverItems, genre, sortBy]
+  )
+
+  const homeLoadedItems = useMemo(
+    () => dedupeItemsById([...trending, ...topRated, ...nowPlaying, ...popularTV, ...discoverItems]),
+    [trending, topRated, nowPlaying, popularTV, discoverItems]
+  )
+  const homeFilteredItems = useMemo(
+    () => filterAndSortItems(homeLoadedItems, { genre, sortBy }),
+    [homeLoadedItems, genre, sortBy]
+  )
+
+  const displayedFilteredList = useMemo(
+    () => filterAndSortItems(filteredList, { genre, sortBy }),
+    [filteredList, genre, sortBy]
+  )
+
+  useEffect(() => {
+    handleClearFilters()
+  }, [path, location.search, handleClearFilters])
+
   // ── Filter / watchlist pages (still use local shows for stored IDs) ─────────
   useEffect(() => {
     if (path === '/watchlist') {
@@ -280,6 +331,21 @@ export default function HomePage() {
           </div>
 
           <div className={styles.filterBody}>
+            {filteredList.length > 0 && (
+              <FilterSortBar
+                sortBy={sortBy}
+                genre={genre}
+                onSortChange={setSortBy}
+                onGenreChange={setGenre}
+                onClear={handleClearFilters}
+                filteredCount={displayedFilteredList.length}
+                totalCount={filteredList.length}
+                isFiltering={isFiltering}
+                idPrefix="home-list"
+                itemLabel="titles"
+              />
+            )}
+
             {filteredList.length === 0 ? (
               <div className={styles.noResultsBox}>
                 <div className={styles.noResultsIcon}>🎬</div>
@@ -287,9 +353,11 @@ export default function HomePage() {
                 <p>We couldn't find anything matching this filter. Try browsing the home screen for more content.</p>
                 <Link to="/home" className={styles.btnExplore}>Browse Home</Link>
               </div>
+            ) : displayedFilteredList.length === 0 ? (
+              <EmptyFilterState itemLabel="titles" onClear={handleClearFilters} />
             ) : (
               <div className={styles.filterGrid}>
-                {filteredList.map((movie) => (
+                {displayedFilteredList.map((movie) => (
                   <div key={movie.id} className={styles.gridCardWrapper}>
                     <MovieCard movie={movie} />
                     {movie.watchedAt && (
@@ -417,29 +485,67 @@ export default function HomePage() {
           {/* Fallback notice when offline */}
           {anyFallback && <FallbackBanner />}
 
+          {/* Filter and Sort controls */}
+          {homeLoadedItems.length > 0 && (
+            <div className={styles.filterBarWrap}>
+              <FilterSortBar
+                sortBy={sortBy}
+                genre={genre}
+                onSortChange={setSortBy}
+                onGenreChange={setGenre}
+                onClear={handleClearFilters}
+                filteredCount={homeFilteredItems.length}
+                totalCount={homeLoadedItems.length}
+                isFiltering={isFiltering}
+                idPrefix="home"
+                itemLabel="titles"
+              />
+            </div>
+          )}
+
           {/* Trending This Week */}
           {trendingLoading
             ? <CarouselSkeleton title="Trending This Week" />
-            : <MovieCarousel title="Trending This Week" movies={trending} />
+            : (!isFiltering || filteredTrending.length > 0) && (
+                <MovieCarousel title="Trending This Week" movies={filteredTrending} />
+              )
           }
 
           {/* Top Rated Movies */}
           {topRatedLoading
             ? <CarouselSkeleton title="Top Rated Movies" />
-            : <MovieCarousel title="Top Rated Movies" movies={topRated} />
+            : (!isFiltering || filteredTopRated.length > 0) && (
+                <MovieCarousel title="Top Rated Movies" movies={filteredTopRated} />
+              )
           }
 
           {/* Now Playing in Theatres */}
           {nowPlayingLoading
             ? <CarouselSkeleton title="Now Playing" />
-            : <MovieCarousel title="Now Playing in Theatres" movies={nowPlaying} />
+            : (!isFiltering || filteredNowPlaying.length > 0) && (
+                <MovieCarousel title="Now Playing in Theatres" movies={filteredNowPlaying} />
+              )
           }
 
           {/* Popular TV Series */}
           {popularTVLoading
             ? <CarouselSkeleton title="Popular TV Series" />
-            : <MovieCarousel title="Popular TV Series" movies={popularTV} />
+            : (!isFiltering || filteredPopularTV.length > 0) && (
+                <MovieCarousel title="Popular TV Series" movies={filteredPopularTV} />
+              )
           }
+
+          {isFiltering &&
+            !trendingLoading &&
+            !topRatedLoading &&
+            !nowPlayingLoading &&
+            !popularTVLoading &&
+            !discoverInitialLoad &&
+            homeFilteredItems.length === 0 && (
+              <div className={styles.filterBarWrap}>
+                <EmptyFilterState itemLabel="titles" onClear={handleClearFilters} />
+              </div>
+            )}
 
         </div>
 
@@ -448,7 +554,11 @@ export default function HomePage() {
           <div className={styles.discoverHeader}>
             <h2 className={styles.discoverTitle}>Discover Movies</h2>
             <span className={styles.discoverCount}>
-              {discoverItems.length > 0 ? `${discoverItems.length} loaded` : ''}
+              {discoverItems.length > 0
+                ? (isFiltering
+                    ? `${filteredDiscoverItems.length} of ${discoverItems.length} loaded`
+                    : `${discoverItems.length} loaded`)
+                : ''}
             </span>
           </div>
 
@@ -467,9 +577,11 @@ export default function HomePage() {
                 <MovieSkeletonCard key={i} />
               ))}
             </div>
+          ) : discoverItems.length > 0 && filteredDiscoverItems.length === 0 ? (
+            <EmptyFilterState itemLabel="discover movies" onClear={handleClearFilters} />
           ) : (
             <div className={styles.discoverGrid}>
-              {discoverItems.map((movie) => (
+              {filteredDiscoverItems.map((movie) => (
                 <MovieCard key={movie.id} movie={movie} />
               ))}
               {/* Inline skeletons while fetching next page */}

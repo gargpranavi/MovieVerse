@@ -266,6 +266,10 @@
   gap: 20px;
 }
 
+.filterBarWrap {
+  padding: 0 4%;
+}
+
 /* LOADING SKELETON */
 .skeletonPage {
   min-height: 100vh;

@@ -27,6 +27,8 @@ import MovieSkeletonCard from '../../components/movie/MovieSkeletonCard/MovieSke
 import { useInfiniteMovies } from '../../hooks/useInfiniteMovies.js'
 // Member 3: Filter and sort bar component
 import FilterSortBar from '../../components/common/FilterSortBar/FilterSortBar.jsx'
+import { useFilterSort } from '../../hooks/useFilterSort.js'
+import { filterAndSortItems } from '../../utils/filterSort.js'
 import styles from './MoviesPage.module.css'
 
 
@@ -40,29 +42,6 @@ const CATEGORIES = [
 
 // ── Number of skeleton cards to show on initial load ─────────────────────────
 const SKELETON_COUNT = 15
-
-const GENRE_ALIASES = {
-  'Science-Fiction': ['Science-Fiction', 'Sci-Fi', 'Science Fiction'],
-}
-
-const SORT_COMPARATORS = {
-  rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0),
-  release_date: (a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0),
-}
-
-function matchesGenre(movie, selectedGenre) {
-  if (selectedGenre === 'all') return true
-  if (!Array.isArray(movie.genres)) return false
-
-  if (selectedGenre === 'Animation') {
-    return movie.genres.some((g) => g === 'Animation' || g.toLowerCase().includes('anim'))
-  }
-
-  const accepted = GENRE_ALIASES[selectedGenre]
-  return accepted
-    ? movie.genres.some((g) => accepted.includes(g))
-    : movie.genres.includes(selectedGenre)
-}
 
 // ── Retry icon ────────────────────────────────────────────────────────────────
 function RetryIcon() {
@@ -83,8 +62,14 @@ export default function MoviesPage() {
   // ── Member 3: Filter and sort state ─────────────────────────────────────
   // sortBy controls how loaded movies are sorted
   // genre filters the displayed list to a specific genre
-  const [sortBy, setSortBy] = useState('default')
-  const [genre,  setGenre]  = useState('all')
+  const {
+    sortBy,
+    genre,
+    setSortBy,
+    setGenre,
+    handleClearFilters,
+    isFiltering,
+  } = useFilterSort()
 
   const {
     movies,
@@ -155,12 +140,6 @@ export default function MoviesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialLoad])
 
-  // ── Reset filters back to defaults ────────────────────────────────────────
-  const handleClearFilters = useCallback(() => {
-    setSortBy('default')
-    setGenre('all')
-  }, [])
-
   // ── Category change handler ───────────────────────────────────────────────
   const handleCategoryChange = useCallback((key) => {
     if (key === category) return
@@ -169,17 +148,10 @@ export default function MoviesPage() {
   }, [category, handleClearFilters])
 
   // ── Client-side filter + sort (applied to already-loaded movies) ──────────
-  const filteredMovies = useMemo(() => {
-    const filtered = genre === 'all'
-      ? movies
-      : movies.filter((movie) => matchesGenre(movie, genre))
-
-    const compare = SORT_COMPARATORS[sortBy]
-    return compare ? [...filtered].sort(compare) : filtered
-  }, [movies, sortBy, genre])
-
-  // ── Whether any filter/sort is active ────────────────────────────────────
-  const isFiltering = sortBy !== 'default' || genre !== 'all'
+  const filteredMovies = useMemo(
+    () => filterAndSortItems(movies, { genre, sortBy }),
+    [movies, sortBy, genre]
+  )
 
   // ── Stable Hero State ─────────────────────────────────────────────────────
   // Retains the previous valid hero across category switches so the hero

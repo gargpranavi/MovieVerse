@@ -1,12 +1,23 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
 import MovieCard from '../../components/movie/MovieCard/MovieCard.jsx'
+import FilterSortBar, { EmptyFilterState } from '../../components/common/FilterSortBar/FilterSortBar.jsx'
+import { useFilterSort } from '../../hooks/useFilterSort.js'
+import { filterAndSortItems } from '../../utils/filterSort.js'
 import { getLikes } from '../../utils/likes.js'
 import styles from './FavouritesPage.module.css'
 
 export default function FavouritesPage() {
   const [favourites, setFavourites] = useState(() => getLikes())
+  const {
+    sortBy,
+    genre,
+    setSortBy,
+    setGenre,
+    handleClearFilters,
+    isFiltering,
+  } = useFilterSort()
 
   useEffect(() => {
     const syncLikes = () => setFavourites(getLikes())
@@ -18,6 +29,16 @@ export default function FavouritesPage() {
     }
   }, [])
 
+  const validFavourites = useMemo(
+    () => favourites.filter((m) => m && m.id),
+    [favourites]
+  )
+
+  const filteredFavourites = useMemo(
+    () => filterAndSortItems(validFavourites, { genre, sortBy }),
+    [validFavourites, genre, sortBy]
+  )
+
   return (
     <DashboardLayout>
       <div className={styles.page}>
@@ -27,7 +48,7 @@ export default function FavouritesPage() {
             <div>
               <h1 className={styles.title}>My Favourites</h1>
               <p className={styles.subtitle}>
-                {favourites.length} liked {favourites.length === 1 ? 'title' : 'titles'}
+                {validFavourites.length} liked {validFavourites.length === 1 ? 'title' : 'titles'}
               </p>
             </div>
           </div>
@@ -36,7 +57,22 @@ export default function FavouritesPage() {
           </Link>
         </header>
 
-        {favourites.length === 0 ? (
+        {validFavourites.length > 0 && (
+          <FilterSortBar
+            sortBy={sortBy}
+            genre={genre}
+            onSortChange={setSortBy}
+            onGenreChange={setGenre}
+            onClear={handleClearFilters}
+            filteredCount={filteredFavourites.length}
+            totalCount={validFavourites.length}
+            isFiltering={isFiltering}
+            idPrefix="favourites"
+            itemLabel="favourites"
+          />
+        )}
+
+        {validFavourites.length === 0 ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>No favourites yet</p>
             <p className={styles.emptyText}>
@@ -46,9 +82,11 @@ export default function FavouritesPage() {
               Browse Movies
             </Link>
           </div>
+        ) : filteredFavourites.length === 0 ? (
+          <EmptyFilterState itemLabel="favourites" onClear={handleClearFilters} />
         ) : (
           <div className={styles.grid}>
-            {favourites.filter((m) => m && m.id).map((movie) => (
+            {filteredFavourites.map((movie) => (
               <MovieCard key={movie.id} movie={movie} />
             ))}
           </div>

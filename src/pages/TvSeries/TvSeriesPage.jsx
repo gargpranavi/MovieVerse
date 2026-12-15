@@ -18,11 +18,14 @@
    • Observer cleaned up correctly on unmount and category change.
 */
 
-import { useEffect, useRef, useCallback, useState } from 'react'
+import { useEffect, useRef, useCallback, useState, useMemo } from 'react'
 import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
 import MovieCard from '../../components/movie/MovieCard/MovieCard.jsx'
 import MovieSkeletonCard from '../../components/movie/MovieSkeletonCard/MovieSkeletonCard.jsx'
+import FilterSortBar, { EmptyFilterState } from '../../components/common/FilterSortBar/FilterSortBar.jsx'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll.js'
+import { useFilterSort } from '../../hooks/useFilterSort.js'
+import { filterAndSortItems } from '../../utils/filterSort.js'
 import {
   fetchPopularTvShows,
   fetchTopRatedTvShows,
@@ -64,6 +67,14 @@ function RetryIcon() {
 
 export default function TvSeriesPage() {
   const [category, setCategory] = useState('popular')
+  const {
+    sortBy,
+    genre,
+    setSortBy,
+    setGenre,
+    handleClearFilters,
+    isFiltering,
+  } = useFilterSort()
 
   const {
     items: shows,
@@ -133,7 +144,14 @@ export default function TvSeriesPage() {
   const handleCategoryChange = useCallback((key) => {
     if (key === category) return
     setCategory(key)
-  }, [category])
+    handleClearFilters()
+  }, [category, handleClearFilters])
+
+  // ── Client-side filter + sort (applied to already-loaded TV series) ───────
+  const filteredShows = useMemo(
+    () => filterAndSortItems(shows, { genre, sortBy }),
+    [shows, genre, sortBy]
+  )
 
   // ── Stable Hero State ─────────────────────────────────────────────────────
   // Retains the previous valid hero across category switches so the hero
@@ -257,6 +275,22 @@ export default function TvSeriesPage() {
             )}
           </div>
 
+          {/* ── Filter and Sort controls ─────────────────────────────────── */}
+          {!initialLoad && (
+            <FilterSortBar
+              sortBy={sortBy}
+              genre={genre}
+              onSortChange={setSortBy}
+              onGenreChange={setGenre}
+              onClear={handleClearFilters}
+              filteredCount={filteredShows.length}
+              totalCount={shows.length}
+              isFiltering={isFiltering}
+              idPrefix="tv"
+              itemLabel="series"
+            />
+          )}
+
           {/* ── Initial load: skeleton grid ── */}
           {initialLoad && (
             <div
@@ -280,7 +314,7 @@ export default function TvSeriesPage() {
               role="region"
               aria-label={`${currentCatLabel} TV series`}
             >
-              {shows.map((show) => (
+              {filteredShows.map((show) => (
                 <MovieCard key={show.id} movie={show} />
               ))}
 
@@ -300,6 +334,11 @@ export default function TvSeriesPage() {
               <span className={styles.errorIcon}>📺</span>
               <p className={styles.errorMsg}>No TV series found in this category right now.</p>
             </div>
+          )}
+
+          {/* ── Empty state when filters produce no results ── */}
+          {!initialLoad && shows.length > 0 && filteredShows.length === 0 && (
+            <EmptyFilterState itemLabel="TV series" onClear={handleClearFilters} />
           )}
 
           {/* ── Sentinel (IntersectionObserver target) ── */}

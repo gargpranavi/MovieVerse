@@ -7,11 +7,14 @@
    No API calls. No loading states. Instant render.
 */
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
 import AnimeCarousel from '../../components/anime/AnimeCarousel/AnimeCarousel.jsx'
 import VideoPlayerModal from '../../components/player/VideoPlayerModal/VideoPlayerModal.jsx'
+import FilterSortBar, { EmptyFilterState } from '../../components/common/FilterSortBar/FilterSortBar.jsx'
+import { useFilterSort } from '../../hooks/useFilterSort.js'
+import { filterAndSortItems, dedupeItemsById } from '../../utils/filterSort.js'
 import {
   fallbackAnime,
   fallbackMovies,
@@ -80,6 +83,17 @@ const romanceList = fallbackRomance.slice(0, 10)
 const fantasyList = fallbackFantasy.slice(0, 10)
 const comedyList  = fallbackComedy.slice(0, 10)
 
+const ANIME_SECTIONS = [
+  { key: 'trending',  title: 'Trending Now',      items: trending },
+  { key: 'topRated',  title: 'Top 10 Anime',      items: topRated, isNumbered: true },
+  { key: 'airingNow', title: 'Currently Airing',  items: airingNow },
+  { key: 'movies',    title: 'Anime Movies',      items: movies },
+  { key: 'action',    title: '⚔️  Action Anime',  items: actionList },
+  { key: 'romance',   title: '💕  Romance Anime', items: romanceList },
+  { key: 'fantasy',   title: '✨  Fantasy Anime', items: fantasyList },
+  { key: 'comedy',    title: '😄  Comedy Anime',  items: comedyList },
+]
+
 /*
    AnimePage
 */
@@ -89,6 +103,31 @@ export default function AnimePage() {
   const { toast } = useToast()
 
   const [isPlayerOpen, setIsPlayerOpen] = useState(false)
+  const {
+    sortBy,
+    genre,
+    setSortBy,
+    setGenre,
+    handleClearFilters,
+    isFiltering,
+  } = useFilterSort()
+
+  const allUniqueAnime = useMemo(
+    () => dedupeItemsById(ANIME_SECTIONS.flatMap((section) => section.items)),
+    []
+  )
+  const filteredAllAnime = useMemo(
+    () => filterAndSortItems(allUniqueAnime, { genre, sortBy }),
+    [allUniqueAnime, genre, sortBy]
+  )
+  const filteredSections = useMemo(
+    () =>
+      ANIME_SECTIONS.map((section) => ({
+        ...section,
+        items: filterAndSortItems(section.items, { genre, sortBy }),
+      })),
+    [genre, sortBy]
+  )
 
   // Derive watchlist state reactively from context — no useEffect needed
   const inWatchlist = isInWatchlist(featured.id)
@@ -196,14 +235,35 @@ export default function AnimePage() {
         {/* CAROUSEL ROWS
             Mirrors HomePage.jsx structure exactly*/}
         <div className={styles.content}>
-          <AnimeCarousel title="Trending Now"        movies={trending}    />
-          <AnimeCarousel title="Top 10 Anime"        movies={topRated}    isNumbered />
-          <AnimeCarousel title="Currently Airing"    movies={airingNow}   />
-          <AnimeCarousel title="Anime Movies"        movies={movies}      />
-          <AnimeCarousel title="⚔️  Action Anime"    movies={actionList}  />
-          <AnimeCarousel title="💕  Romance Anime"   movies={romanceList} />
-          <AnimeCarousel title="✨  Fantasy Anime"   movies={fantasyList} />
-          <AnimeCarousel title="😄  Comedy Anime"    movies={comedyList}  />
+          <div className={styles.filterBarWrap}>
+            <FilterSortBar
+              sortBy={sortBy}
+              genre={genre}
+              onSortChange={setSortBy}
+              onGenreChange={setGenre}
+              onClear={handleClearFilters}
+              filteredCount={filteredAllAnime.length}
+              totalCount={allUniqueAnime.length}
+              isFiltering={isFiltering}
+              idPrefix="anime"
+              itemLabel="anime"
+            />
+          </div>
+
+          {filteredSections.map((section) => (
+            <AnimeCarousel
+              key={section.key}
+              title={section.title}
+              movies={section.items}
+              isNumbered={section.isNumbered}
+            />
+          ))}
+
+          {filteredAllAnime.length === 0 && (
+            <div className={styles.filterBarWrap}>
+              <EmptyFilterState itemLabel="anime" onClear={handleClearFilters} />
+            </div>
+          )}
         </div>
       </div>
 

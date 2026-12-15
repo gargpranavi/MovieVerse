@@ -50,6 +50,8 @@ export default function FilterSortBar({
   filteredCount,
   totalCount,
   isFiltering,
+  idPrefix = 'movies',
+  itemLabel = 'movies',
 }) {
   const hasActiveFilters = isFiltering ?? (sortBy !== 'default' || genre !== 'all')
 
@@ -57,7 +59,7 @@ export default function FilterSortBar({
     <div className={styles.bar}>
       <div className={styles.controls}>
         <FilterSelect
-          id="movies-sort"
+          id={`${idPrefix}-sort`}
           label="Sort By"
           value={sortBy}
           options={SORT_OPTIONS}
@@ -65,7 +67,7 @@ export default function FilterSortBar({
         />
 
         <FilterSelect
-          id="movies-genre"
+          id={`${idPrefix}-genre`}
           label="Genre"
           value={genre}
           options={GENRE_OPTIONS}
@@ -90,10 +92,28 @@ export default function FilterSortBar({
             Showing <strong>{filteredCount}</strong> of <strong>{totalCount}</strong> loaded
           </span>
           <span className={styles.filterNote}>
-            (filters apply to loaded movies)
+            (filters apply to loaded {itemLabel})
           </span>
         </div>
       )}
+    </div>
+  )
+}
+
+export function EmptyFilterState({ itemLabel = 'movies', onClear }) {
+  return (
+    <div className={styles.emptyFilterBox}>
+      <span className={styles.emptyFilterIcon} aria-hidden="true">🔍</span>
+      <p className={styles.emptyFilterMsg}>
+        No {itemLabel} match the selected filters. Try a different genre or sort option, or{' '}
+        <button
+          type="button"
+          className={styles.emptyFilterClearBtn}
+          onClick={onClear}
+        >
+          clear filters
+        </button>.
+      </p>
     </div>
   )
 }

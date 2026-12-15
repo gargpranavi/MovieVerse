@@ -432,32 +432,6 @@ export default function TopNavbar() {
           )}
         </div>
 
-        <div className={styles.tooltipWrapper}>
-          <a
-            href="/pages/kids3.html"
-            className={styles.iconBtn}
-            aria-label="Kids Area"
-          >
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
-            </svg>
-          </a>
-
-          <span className={styles.tooltip}>Kids</span>
-        </div>
-
         {/* AI Features Robot Icon */}
         <div className={styles.tooltipWrapper}>
           <NavLink to="/ai-features" className={({ isActive }) => isActive ? `${styles.iconBtn} ${styles.activeIcon}` : styles.iconBtn} aria-label="AI Features">

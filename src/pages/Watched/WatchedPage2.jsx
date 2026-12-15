@@ -5,11 +5,14 @@
    with loading and error states.
 */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardLayout   from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
 import WatchlistCard2    from '../../components/watchlist/WatchlistCard/WatchlistCard2.jsx'
 import StatusBadge2      from '../../components/common/StatusBadge/StatusBadge2.jsx'
+import FilterSortBar, { EmptyFilterState } from '../../components/common/FilterSortBar/FilterSortBar.jsx'
+import { useFilterSort } from '../../hooks/useFilterSort.js'
+import { filterAndSortItems } from '../../utils/filterSort.js'
 import styles            from './WatchedPage2.module.css'
 import { useWatchlist }  from '../../context/index.js'
 import { useToast }      from '../../components/common/Toast/index.js'
@@ -62,6 +65,14 @@ export default function WatchedPage2() {
   /* Local UI state */
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('date') // date | rating | title
+  const {
+    sortBy: barSortBy,
+    genre,
+    setSortBy: setBarSortBy,
+    setGenre,
+    handleClearFilters,
+    isFiltering,
+  } = useFilterSort()
 
   /* Merge local ratings for card display */
   const [watchedWithRatings, setWatchedWithRatings] = useState([])
@@ -106,11 +117,14 @@ export default function WatchedPage2() {
   }
 
   /* Filtered + sorted watched list */
-  const displayed = watchedWithRatings
-    .filter((s) =>
+  const displayed = useMemo(() => {
+    const searched = watchedWithRatings.filter((s) =>
       ((s.name || s.title) ?? '').toLowerCase().includes(search.toLowerCase())
     )
-    .sort((a, b) => {
+    const barFiltered = filterAndSortItems(searched, { genre, sortBy: barSortBy })
+    if (barSortBy !== 'default') return barFiltered
+
+    return [...barFiltered].sort((a, b) => {
       if (sortBy === 'rating') {
         const ratingB = Number(b.rating?.average ?? b.rating ?? 0)
         const ratingA = Number(a.rating?.average ?? a.rating ?? 0)
@@ -124,6 +138,7 @@ export default function WatchedPage2() {
       }
       return 0
     })
+  }, [watchedWithRatings, search, genre, barSortBy, sortBy])
 
   const watched = watchedWithRatings
 
@@ -173,7 +188,10 @@ export default function WatchedPage2() {
                   id="watchedSort"
                   className={styles.sortSelect}
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
+                  onChange={(e) => {
+                    setSortBy(e.target.value)
+                    setBarSortBy('default')
+                  }}
                   aria-label="Sort watched movies"
                 >
                   <option value="date">Date Watched ↓</option>
@@ -255,6 +273,22 @@ export default function WatchedPage2() {
             </div>
           )}
 
+          {/* Filter and Sort controls */}
+          {!watchedLoading && watched.length > 0 && (
+            <FilterSortBar
+              sortBy={barSortBy}
+              genre={genre}
+              onSortChange={setBarSortBy}
+              onGenreChange={setGenre}
+              onClear={handleClearFilters}
+              filteredCount={displayed.length}
+              totalCount={watched.length}
+              isFiltering={isFiltering}
+              idPrefix="watched"
+              itemLabel="shows"
+            />
+          )}
+
           {/* Empty state (only when not loading and no load error) */}
           {!watchedLoading && !watchedError && watched.length === 0 && (
             <div className={styles.emptyWrapper}>
@@ -269,11 +303,15 @@ export default function WatchedPage2() {
             </div>
           )}
 
-          {/* No search results */}
-          {!watchedLoading && watched.length > 0 && displayed.length === 0 && search && (
-            <div className={styles.noResults} role="status">
-              No watched shows matched &ldquo;<strong>{search}</strong>&rdquo;
-            </div>
+          {/* No search or filter results */}
+          {!watchedLoading && watched.length > 0 && displayed.length === 0 && (
+            search ? (
+              <div className={styles.noResults} role="status">
+                No watched shows matched &ldquo;<strong>{search}</strong>&rdquo;
+              </div>
+            ) : (
+              <EmptyFilterState itemLabel="watched shows" onClear={handleClearFilters} />
+            )
           )}
 
           {/* Watched grid */}

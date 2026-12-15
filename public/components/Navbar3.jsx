@@ -18,7 +18,6 @@ function getActiveLabel() {
     const path = window.location.pathname;
     if (path.includes('movies3'))   return 'Movies';
     if (path.includes('drama3'))    return 'TV Series';
-    if (path.includes('kids3'))     return 'Kids';
     if (path.endsWith('/home'))     return 'Home';
     if (path.includes('watchlist')) return 'Watchlist';
     if (path.includes('watched'))   return 'Watched';
@@ -337,17 +336,6 @@ function Navbar3() {
                         </div>
                     )}
                 </div>
-
-                {/* Grid view */}
-                <a href="/pages/kids3.html" style={S.iconBtn} aria-label="Kids Area">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3"  y="3"  width="7" height="7"/>
-                        <rect x="14" y="3"  width="7" height="7"/>
-                        <rect x="14" y="14" width="7" height="7"/>
-                        <rect x="3"  y="14" width="7" height="7"/>
-                    </svg>
-                </a>
 
                 {/* AI Features */}
                 <button style={S.iconBtn} aria-label="AI Features"

@@ -5,11 +5,14 @@
    with loading and error states.
 */
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardLayout from '../../components/layout/DashboardLayout/DashboardLayout.jsx'
 import WatchlistCard2 from '../../components/watchlist/WatchlistCard/WatchlistCard2.jsx'
 import EmptyState2     from '../../components/common/EmptyState/EmptyState2.jsx'
+import FilterSortBar, { EmptyFilterState } from '../../components/common/FilterSortBar/FilterSortBar.jsx'
+import { useFilterSort } from '../../hooks/useFilterSort.js'
+import { filterAndSortItems } from '../../utils/filterSort.js'
 import styles          from './WatchlistPage2.module.css'
 
 import { useWatchlist } from '../../store/useWatchlist.js'
@@ -52,6 +55,14 @@ export default function WatchlistPage2() {
   /* Local UI state */
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('default')
+  const {
+    sortBy: barSortBy,
+    genre,
+    setSortBy: setBarSortBy,
+    setGenre,
+    handleClearFilters,
+    isFiltering,
+  } = useFilterSort()
 
   /* Remove show from watchlist (persisted to JSON Server) */
   async function handleRemove(id, title) {
@@ -77,11 +88,14 @@ export default function WatchlistPage2() {
   }
 
   /* Filtered + sorted watchlist */
-  const displayed = watchlist
-    .filter((s) =>
+  const displayed = useMemo(() => {
+    const searched = watchlist.filter((s) =>
       ((s.name || s.title) ?? '').toLowerCase().includes(search.toLowerCase())
     )
-    .sort((a, b) => {
+    const barFiltered = filterAndSortItems(searched, { genre, sortBy: barSortBy })
+    if (barSortBy !== 'default') return barFiltered
+
+    return [...barFiltered].sort((a, b) => {
       if (sortBy === 'rating') {
         const ratingB = Number(b.rating?.average ?? b.rating ?? 0)
         const ratingA = Number(a.rating?.average ?? a.rating ?? 0)
@@ -92,6 +106,7 @@ export default function WatchlistPage2() {
       }
       return 0
     })
+  }, [watchlist, search, genre, barSortBy, sortBy])
 
   return (
     <DashboardLayout>
@@ -139,7 +154,10 @@ export default function WatchlistPage2() {
                   id="watchlistSort"
                   className={styles.sortSelect}
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
+                  onChange={(e) => {
+                    setSortBy(e.target.value)
+                    setBarSortBy('default')
+                  }}
                   aria-label="Sort watchlist"
                 >
                   <option value="default">Default</option>
@@ -204,14 +222,34 @@ export default function WatchlistPage2() {
             </div>
           )}
 
+          {/* Filter and Sort controls */}
+          {!watchlistLoading && watchlist.length > 0 && (
+            <FilterSortBar
+              sortBy={barSortBy}
+              genre={genre}
+              onSortChange={setBarSortBy}
+              onGenreChange={setGenre}
+              onClear={handleClearFilters}
+              filteredCount={displayed.length}
+              totalCount={watchlist.length}
+              isFiltering={isFiltering}
+              idPrefix="watchlist"
+              itemLabel="shows"
+            />
+          )}
+
           {/* Empty state (only when not loading and no load error) */}
           {!watchlistLoading && !watchlistError && watchlist.length === 0 && <EmptyState2 />}
 
-          {/* No search results */}
-          {!watchlistLoading && watchlist.length > 0 && displayed.length === 0 && search && (
-            <div className={styles.noResults} role="status">
-              No shows matched &ldquo;<strong>{search}</strong>&rdquo;
-            </div>
+          {/* No search or filter results */}
+          {!watchlistLoading && watchlist.length > 0 && displayed.length === 0 && (
+            search ? (
+              <div className={styles.noResults} role="status">
+                No shows matched &ldquo;<strong>{search}</strong>&rdquo;
+              </div>
+            ) : (
+              <EmptyFilterState itemLabel="watchlist shows" onClear={handleClearFilters} />
+            )
           )}
 
           {/* Movie grid */}
