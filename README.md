@@ -42,7 +42,7 @@ An AI-powered **Movie, TV Series, and Anime Discovery & Watchlist Platform** bui
 
 **MovieVerse** is a full-featured, responsive **B2C entertainment discovery web application** designed to give viewers a single cinematic workspace to explore live Movies, TV Series, and Anime, curate personal **Watchlist**, **Watched**, and **Favourites** collections, publish **Reviews & Ratings**, and chat with an **AI Movie Assistant**.
 
-> **Business & Scalability Perspective:** While built primarily as a **B2C** consumer platform, its modular architecture—specifically the AI Vibe Search, Floating Chatbot Widget, and Community Reviews Engine—can also be packaged as a **B2B** white-label discovery layer or audience-insights dashboard for indie OTT platforms, campus/hospitality portals, and content studios.
+> **Business & Scalability Perspective:** While built primarily as a **B2C** consumer platform, its modular architecture-specifically the AI Vibe Search, Floating Chatbot Widget, and Community Reviews Engine-can also be packaged as a **B2B** white-label discovery layer or audience-insights dashboard for indie OTT platforms, campus/hospitality portals, and content studios.
 
 ---
 
@@ -67,10 +67,10 @@ An AI-powered **Movie, TV Series, and Anime Discovery & Watchlist Platform** bui
 ### 4. Community Reviews & Ratings CRUD
 - **Unified Persistence (`MovieReviewsSection.jsx`):** Embedded inside both **MovieInfoModal** (Home page) and **MovieDetailsPage** (`/movie/:id`).
 - **Full REST CRUD (`/reviews`):**
-  - `GET /reviews?movieId=...` — Loads all reviews for the active title with loading/error/retry states.
-  - `POST /reviews` — Publishes a 1–5 star rating and comment.
-  - `PATCH /reviews/:id` — Inline editing for reviews owned by the signed-in user.
-  - `DELETE /reviews/:id` — Removes user-owned reviews from both UI and `db.json`.
+  - `GET /reviews?movieId=...` - Loads all reviews for the active title with loading/error/retry states.
+  - `POST /reviews` - Publishes a 1–5 star rating and comment.
+  - `PATCH /reviews/:id` - Inline editing for reviews owned by the signed-in user.
+  - `DELETE /reviews/:id` - Removes user-owned reviews from both UI and `db.json`.
 
 ### 5. AI Suite & Floating Chatbot
 - **Floating AI Assistant (`ChatbotWidget.jsx` + `chatbotApi.js`):** An animated holographic orbital bot mounted globally in `DashboardLayout.jsx`, featuring quick mood chips, `Thinking...` typing indicators, error + **Retry** recovery, and an offline catalog fallback when no API key is set.
